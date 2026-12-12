@@ -1,27 +1,36 @@
-// Icosahedron with the five inscribed cubes.
+// Icosahedron with five inscribed cubes.
+// Each cube has its 8 vertices at 8 of the 20 face centers.
 //
-// The 20 face centers of the icosahedron are the vertices of a dodecahedron.
-// These 20 points split into 5 sets of 8, each set being the vertex set of a cube.
-// So every cube has its 8 vertices at the centers of 8 faces of the icosahedron.
-// The 5-fold rotation of the icosahedron about a vertex axis permutes the 5 cubes
-// cyclically, so cube k is cube 0 rotated by 72*k degrees about that axis.
+// The rotation group G of the icosahedron (60 rotations) permutes the five
+// objects; this gives an isomorphism of G with A_5. The stabilizer of one
+// object consists of 12 rotations. Object k is object 0 rotated by 72*k
+// degrees about a 5-fold axis; object k has the same color in all files
+// of this series.
 
 /* [Display] */
+objects_to_show = [1, 1, 1, 1, 1];  // 1 = show, 0 = hide (object 0..4)
 show_icosahedron = true;
 icosahedron_style = "wire";   // [wire, transparent, both]
-cubes_to_show = [1, 1, 1, 1, 1];  // 1 = show, 0 = hide (cube 0..4)
 
 /* [Size] */
 scale_mm = 30;        // icosahedron edge length = 2 * scale_mm
 ico_strut = 1.2;      // strut radius of the icosahedron (mm)
-cube_strut = 0.9;     // strut radius of the cubes (mm)
+obj_strut = 0.9;      // strut radius of the objects (mm)
 $fn = 16;
 
-cube_colors = ["red", "gold", "limegreen", "deepskyblue", "magenta"];
+colors = ["red", "gold", "limegreen", "deepskyblue", "magenta"];
 
 phi = (1 + sqrt(5)) / 2;
 
-// Icosahedron vertices (edge length 2): cyclic permutations of (0, +-1, +-phi).
+function d(a, b) = norm(a - b);
+function close(x, y) = abs(x - y) < 1e-6;
+// all pairs of points of P at distance L
+function edges_at(P, L) = [
+    for (i = [0 : len(P) - 2], j = [i + 1 : len(P) - 1])
+        if (close(d(P[i], P[j]), L)) [i, j]
+];
+
+// ---- icosahedron (edge length 2): cyclic permutations of (0, +-1, +-phi) ----
 ico_v = [
     for (s1 = [-1, 1], s2 = [-1, 1]) each [
         [0, s1, s2 * phi],
@@ -29,17 +38,7 @@ ico_v = [
         [s2 * phi, 0, s1]
     ]
 ];
-
-function d(a, b) = norm(a - b);
-function close(x, y) = abs(x - y) < 1e-6;
-
-// Edges: pairs of vertices at distance 2.
-ico_edges = [
-    for (i = [0 : 10], j = [i + 1 : 11])
-        if (close(d(ico_v[i], ico_v[j]), 2)) [i, j]
-];
-
-// Faces: triples of pairwise adjacent vertices.
+ico_edges = edges_at(ico_v, 2);
 ico_faces = [
     for (i = [0 : 9], j = [i + 1 : 10], k = [j + 1 : 11])
         if (close(d(ico_v[i], ico_v[j]), 2) &&
@@ -47,16 +46,7 @@ ico_faces = [
             close(d(ico_v[i], ico_v[k]), 2)) [i, j, k]
 ];
 
-// Cube 0: vertices at the face centers lying on the diagonals (+-1, +-1, +-1).
-// The face {(0,1,phi), (phi,0,1), (1,phi,0)} has centroid (phi^2/3)(1,1,1).
-c = phi * phi / 3;
-cube_v = [for (x = [-1, 1], y = [-1, 1], z = [-1, 1]) c * [x, y, z]];
-cube_edges = [
-    for (i = [0 : 6], j = [i + 1 : 7])
-        if (close(d(cube_v[i], cube_v[j]), 2 * c)) [i, j]
-];
-
-// 5-fold axis through the vertex (0, 1, phi).
+// 5-fold axis through the vertex (0, 1, phi); object k = object 0 rotated by 72*k
 axis5 = [0, 1, phi];
 
 module strut(a, b, r) {
@@ -71,7 +61,6 @@ module wire(verts, edges, r) {
 }
 
 module icosahedron_solid() {
-    // orient each face outward
     faces = [
         for (f = ico_faces)
             let (a = ico_v[f[0]], b = ico_v[f[1]], cc = ico_v[f[2]],
@@ -81,23 +70,28 @@ module icosahedron_solid() {
     scale(scale_mm) polyhedron(points = ico_v, faces = faces);
 }
 
-module the_cube(k) {
-    color(cube_colors[k])
-        rotate(a = 72 * k, v = axis5)
-            wire(cube_v, cube_edges, cube_strut);
+// ---- object 0 ----
+// cube: face centers on the diagonals; the face {(0,1,phi),(phi,0,1),(1,phi,0)}
+// has centroid (phi^2/3)(1,1,1)
+c = phi * phi / 3;
+cube_v = [for (x = [-1, 1], y = [-1, 1], z = [-1, 1]) c * [x, y, z]];
+cube_edges = edges_at(cube_v, 2 * c);
+
+module object0() {
+    wire(cube_v, cube_edges, obj_strut);
 }
 
 // ---- assembly ----
-for (k = [0 : 4]) if (cubes_to_show[k] == 1) the_cube(k);
-
-if (show_icosahedron) {
-    if (icosahedron_style == "wire" || icosahedron_style == "both")
-        color("white") wire(ico_v, ico_edges, ico_strut);
-    if (icosahedron_style == "transparent" || icosahedron_style == "both")
-        %icosahedron_solid();
-}
+for (k = [0 : 4]) if (objects_to_show[k] == 1)
+    color(colors[k]) rotate(a = 72 * k, v = axis5) object0();
+if (show_icosahedron &&
+    (icosahedron_style == "wire" || icosahedron_style == "both"))
+    color("white") wire(ico_v, ico_edges, ico_strut);
+if (show_icosahedron &&
+    (icosahedron_style == "transparent" || icosahedron_style == "both"))
+    %icosahedron_solid();
 
 // sanity checks
-assert(len(ico_edges) == 30, "icosahedron should have 30 edges");
-assert(len(ico_faces) == 20, "icosahedron should have 20 faces");
-assert(len(cube_edges) == 12, "cube should have 12 edges");
+assert(len(ico_edges) == 30, "icosahedron: 30 edges");
+assert(len(ico_faces) == 20, "icosahedron: 20 faces");
+assert(len(cube_edges) == 12, "cube: 12 edges");
