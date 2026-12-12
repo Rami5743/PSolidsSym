@@ -10,7 +10,7 @@
 // Stationary part (dark): the base, holding a 608 ball bearing
 // (8 x 22 x 7 mm), with an arc slot and a curved arrow marked with the
 // basic rotation angle.
-// Rotating part (rotor): axle stub in the bearing, turntable, mast,
+// Rotating part (rotor): axle stub in the bearing, turntable with a smooth neck,
 // icosahedron with the octahedra, the axis rod (black) through the whole
 // model, and on top of it the permutation label and the arrowhead.
 // (The axis rod has to rotate with the model: octahedron edges cross the
@@ -55,9 +55,7 @@ brg_id = 8; brg_od = 22; brg_w = 7;   // 608 bearing
 inner_race_r = 6;     // outer radius of the inner race shoulder
 base_r = 55; base_h = 12;
 flange_r = 32; flange_h = 4;
-hub_r = 15; hub_h = 10;
-mast_r = 7;
-mast_len = 23;
+neck_h = 29;          // height of the neck from the flange to the lower exit point
 pin_r = 2.5; pin_path_r = 24; slot_depth = 4; slot_clr = 0.4;
 a0 = -90 - step_angle / 2;   // start angle of the travel (arrow centered at the front)
 arrow_r = 41; arrow_w = 3; arrow_head_len = 9; arrow_head_w = 8;
@@ -98,8 +96,8 @@ bot_anchors = [for (v = ico_v) if (close(v * u, -h_exit)) v];
 
 // ---- heights along the axis (z) ----
 z_flange = base_h + 1;                 // bottom of the turntable
-z_hub_top = z_flange + hub_h;
-z_bot = z_hub_top + mast_len;          // lower exit point of the axis
+z_neck = z_flange + flange_h;          // bottom of the neck
+z_bot = z_neck + neck_h;               // lower exit point of the axis
 zc = z_bot + h_exit * scale_mm;        // center of the icosahedron
 z_top = zc + h_exit * scale_mm;        // upper exit point
 z_label = z_top + label_gap;
@@ -186,17 +184,29 @@ module octahedra() {
                 strut(scale_mm * oct_v[e[0]], scale_mm * oct_v[e[1]], obj_strut);
 }
 
-// axle stub, turntable, mast, stop pin and pointer
+// smooth body of revolution from the flange (radius flange_r, horizontal
+// tangent) to the axis rod (radius rod_r, vertical tangent) at the lower
+// exit point: its profile is a quarter ellipse
+module neck() {
+    n = 48;
+    rotate_extrude($fn = 96)
+        polygon(concat(
+            [[0, 0]],
+            [for (i = [0 : n]) let (t = 90 * i / n)
+                [flange_r - (flange_r - rod_r) * sin(t), (neck_h + 0.01) * (1 - cos(t))]],
+            [[0, neck_h + 0.01]]
+        ));
+}
+
+// axle stub, turntable with the neck, stop pin and pointer
 module turntable() {
     color(frame_color) {
         // axle stub in the bearing, shoulder on the inner race
         translate([0, 0, base_h - brg_w + 0.5]) cylinder(r = brg_id / 2, h = brg_w);
         translate([0, 0, base_h]) cylinder(r = inner_race_r, h = 1.01);
-        // turntable: flange and hub
+        // turntable: flange and neck
         translate([0, 0, z_flange]) cylinder(r = flange_r, h = flange_h, $fn = 96);
-        translate([0, 0, z_flange]) cylinder(r = hub_r, h = hub_h);
-        // mast up to the lower exit point
-        translate([0, 0, z_hub_top - 0.01]) cylinder(r = mast_r, h = mast_len + 0.01);
+        translate([0, 0, z_neck - 0.01]) neck();
         // pin running in the arc slot of the base (at angle a0 when turn = 0)
         rotate(a0) translate([pin_path_r, 0, base_h - slot_depth + 0.5])
             cylinder(r = pin_r, h = z_flange - (base_h - slot_depth + 0.5) + 0.01);
