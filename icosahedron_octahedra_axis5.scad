@@ -56,8 +56,9 @@ inner_race_r = 6;     // outer radius of the inner race shoulder
 base_r = 55; base_h = 12;
 flange_r = 32; flange_h = 4;
 neck_h = 29;          // height of the neck from the flange to the lower exit point
-pin_r = 2.5; pin_path_r = 24; slot_depth = 4; slot_clr = 0.4;
+pin_r = 2.5; pin_path_r = 24; slot_depth = 4; slot_clr = 0.5;
 a0 = -90 - step_angle / 2;   // start angle of the travel (arrow centered at the front)
+slot_clr_a = slot_clr / pin_path_r * 180 / PI;   // clearance as an angle on the pin path
 arrow_r = 41; arrow_w = 3; arrow_head_len = 9; arrow_head_w = 8;
 label_gap = 12;       // from the upper exit point of the axis to the label
 label_h = 18; label_t = 4; dot_r = 4.5; paren_size = 13;
@@ -237,9 +238,11 @@ module base() {
         // bearing pocket (press fit on the outer race) with relief under the inner race
         translate([0, 0, base_h - brg_w]) cylinder(r = brg_od / 2, h = brg_w + 1);
         translate([0, 0, base_h - brg_w - 1]) cylinder(r = inner_race_r + 1, h = 2);
-        // arc slot: the pin travels from angle a0 to angle a0 + step_angle
+        // arc slot: the pin center travels from angle a0 to angle a0 + step_angle;
+        // the slot ends are pulled in by the clearance, so the travel is exact
         translate([0, 0, base_h - slot_depth])
-            arc_slot(pin_path_r, a0, a0 + step_angle, 2 * (pin_r + slot_clr), slot_depth + 1);
+            arc_slot(pin_path_r, a0 + slot_clr_a, a0 + step_angle - slot_clr_a,
+                     2 * (pin_r + slot_clr), slot_depth + 1);
     }
     // curved arrow from angle a0 to a0 + step_angle (counterclockwise) and its label
     head_a = arrow_head_len / arrow_r * 180 / PI;
