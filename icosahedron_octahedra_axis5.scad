@@ -186,9 +186,9 @@ module octahedra() {
                 strut(scale_mm * oct_v[e[0]], scale_mm * oct_v[e[1]], obj_strut);
 }
 
-module rotor() {
+// axle stub, turntable, mast, stop pin and pointer
+module turntable() {
     color(frame_color) {
-        translate([0, 0, zc]) align() frame();
         // axle stub in the bearing, shoulder on the inner race
         translate([0, 0, base_h - brg_w + 0.5]) cylinder(r = brg_id / 2, h = brg_w);
         translate([0, 0, base_h]) cylinder(r = inner_race_r, h = 1.01);
@@ -205,6 +205,11 @@ module rotor() {
             linear_extrude(flange_h)
                 polygon([[flange_r - 3, -3], [arrow_r - arrow_w / 2 - 1.5, 0], [flange_r - 3, 3]]);
     }
+}
+
+module rotor() {
+    turntable();
+    color(frame_color) translate([0, 0, zc]) align() frame();
     // the axis: rod through the model up to the label, then the arrowhead
     color(rod_color) {
         translate([0, 0, z_bot - 1]) cylinder(r = rod_r, h = z_label - z_bot + 1.01);
