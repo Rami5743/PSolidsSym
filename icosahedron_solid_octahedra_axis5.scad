@@ -78,7 +78,7 @@ ring_color = "dimgray";
 rod_color = "black";
 
 // ---- mechanical dimensions (mm) ----
-clr = 0.63;           // print-in-place clearance (Shapeways full-color MJF: >= 0.6)
+clr = 0.7;            // print-in-place clearance (Shapeways full-color MJF: >= 0.6; kept above the minimum for the large sliding surfaces)
 // the ring is a thin-walled cylinder without a floor (wall ring_wall, top
 // lip_h, total height ring_top_h); the part of the stand hidden by it is a
 // cylinder of the same shape, with the clearance clr between them
