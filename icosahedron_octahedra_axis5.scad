@@ -13,9 +13,11 @@
 //    with the octahedra, the axis rod (black) through the whole model, and
 //    the arrowhead on top of it. The rim of the
 //    disk has one arc groove, open at the bottom.
-//  - the ring: it also stands on the floor, around the disk, with the
-//    clearance clr between them on all sides; the lip on its top covers
-//    the disk and follows the neck at the distance clr. The pointer is on
+//  - the ring: a thin-walled cylinder without a floor, standing on the
+//    floor around the stand; the part of the stand that it hides is a
+//    (hollow, open at the bottom) cylinder of the same shape, with the
+//    clearance clr between them on all sides. The top of the ring is cut
+//    away around the neck, following its curve at the distance clr. The pointer is on
 //    the neck, just above the lip. One stop tooth on the inner wall
 //    runs in the groove of the disk. The ring cannot come off: its lip is
 //    too small to pass over the icosahedron.
@@ -62,7 +64,14 @@ rod_color = "black";
 
 // ---- mechanical dimensions (mm) ----
 clr = 0.7;            // print-in-place clearance (Shapeways full-color MJF: >= 0.6)
-disk_r = 45; disk_h = 8;                 // disk of the stand, on the floor
+// the ring is a thin-walled cylinder without a floor (wall ring_wall, top
+// lip_h, total height ring_top_h); the part of the stand hidden by it is a
+// cylinder of the same shape, with the clearance clr between them
+ring_top_h = 13;
+ring_wall = 2;
+lip_h = 2;
+disk_r = 45;                             // the cylinder of the stand, on the floor
+disk_h = ring_top_h - lip_h - clr;
 groove_depth = 4;                        // radial depth of the groove in the rim of the disk
 tooth_h = 4;                             // height of the stop tooth (from the floor)
 groove_h = tooth_h + clr;                // height of the groove (open at the bottom)
@@ -72,10 +81,8 @@ tooth_at = 90;                           // angle of the stop tooth (at the back
 groove_a0 = tooth_at - tooth_a / 2 - step_angle;
 groove_a1 = tooth_at + tooth_a / 2;
 tooth_in_r = disk_r - groove_depth + clr;
-ring_wall = 4.3;
 ring_in_r = disk_r + clr;
 ring_out_r = ring_in_r + ring_wall;
-lip_h = 5;
 z_lip = disk_h + clr;                    // bottom of the lip
 ring_h = z_lip + lip_h;
 flange_r = 32;                           // radius of the neck at the disk
@@ -239,7 +246,10 @@ module base_cavity() {
                 mirror([1, 0]) body_profile();
                 translate([-disk_r, -10]) square([2 * disk_r, 10.01]);
             }
-            translate([0, -1]) square([disk_r - groove_depth - base_t, z_cav_top + 1]);
+            union() {   // inside the rim; the rim is thicker where the stop groove is
+                translate([0, -1]) square([disk_r - groove_depth - base_t, z_cav_top + 1]);
+                translate([0, groove_h + base_t]) square([disk_r - base_t, z_cav_top]);
+            }
         }
         for (k = [0 : n_ribs - 1]) rotate(k * 360 / n_ribs + 180 / n_ribs)
             translate([0, -rib_t / 2, -2]) cube([disk_r, rib_t, z_cav_top + 4]);
