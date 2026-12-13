@@ -12,16 +12,20 @@
 //  - the stand: a disk standing on the floor, the neck, the icosahedron
 //    with the octahedra, the axis rod (black) through the whole model, and
 //    on top of it the permutation label and the arrowhead. The rim of the
-//    disk has n = 360 / step_angle notches, open at the bottom.
-//  - the ring: it also stands on the floor, around the disk. Teeth on its
-//    inner wall sit in the notches of the disk; a lip on its top passes
-//    over the rim of the disk. The ring cannot come off: its lip is too
-//    small to pass over the icosahedron.
-// To rotate: hold the ring, lift the icosahedron until the disk meets the
-// lip (this lifts the notches off the teeth), turn by one step, and put it
-// down: the teeth fall into the next notches. The arrow on the lip shows
-// the direction and the angle of one step; the pointer on the disk shows
-// the current position.
+//    disk has one arc groove, open at the bottom.
+//  - the ring: it also stands on the floor, around the disk, with the
+//    clearance clr between them on all sides (also between the disk and
+//    the lip on the top of the ring). One stop tooth on its inner wall
+//    runs in the groove of the disk. The ring cannot come off: its lip is
+//    too small to pass over the icosahedron.
+// To rotate: hold the ring and turn the icosahedron (lifting it slightly
+// takes its weight off the floor and reduces friction; this is optional).
+// The groove is exactly step_angle wider than the tooth, so the rotation
+// stops after exactly one step, at both ends. The arrow on the lip shows
+// the direction and the angle of the step; the pointer on the disk points
+// at the tail of the arrow before the rotation and at its head after it.
+// The model is printed at mid-travel (turn = step_angle / 2), so that the
+// tooth touches neither end of the groove during the print.
 //
 // Orientation: the axis points up (towards the arrowhead). The rotation is
 // counterclockwise seen from above (right-hand rule), as the arrow on the
@@ -40,8 +44,8 @@ cycles = [[0, 1, 2, 3, 4]];
 
 /* [Display] */
 part = "assembly";   // [assembly, stand, ring]   assembly = the print
-turn = 0;            // preview the stand turned by this angle (multiples of step_angle)
-lift = 0;            // preview the stand lifted by this height (0..lift_max)
+turn = 36;           // the stand turned by this angle (0..step_angle); print at step_angle / 2
+lift = 0;            // preview the stand lifted by this height (0..clr)
 
 /* [Size] */
 scale_mm = 30;        // icosahedron edge length = 2 * scale_mm
@@ -57,19 +61,22 @@ rod_color = "black";
 
 // ---- mechanical dimensions (mm) ----
 clr = 0.7;            // print-in-place clearance (Shapeways full-color MJF: >= 0.6)
-n_steps = round(360 / step_angle);
 disk_r = 45; disk_h = 8;                 // disk of the stand, on the floor
-notch_depth = 4;                         // radial depth of the notches
-tooth_w = 6; tooth_h = 3;                // teeth of the ring (tangential width, height)
-notch_w = tooth_w + 2 * clr;
-notch_h = tooth_h + clr;
-lift_max = tooth_h + 1.5;                // lift until the disk meets the lip
+groove_depth = 4;                        // radial depth of the groove in the rim of the disk
+tooth_h = 4;                             // height of the stop tooth (from the floor)
+groove_h = tooth_h + clr;                // height of the groove (open at the bottom)
+tooth_a = 10;                            // angular width of the stop tooth (degrees)
+tooth_at = 90;                           // angle of the stop tooth (at the back)
+// groove, in stand coordinates: the stand can turn from 0 to step_angle
+groove_a0 = tooth_at - tooth_a / 2 - step_angle;
+groove_a1 = tooth_at + tooth_a / 2;
+tooth_in_r = disk_r - groove_depth + clr;
 ring_wall = 4.3;
 ring_in_r = disk_r + clr;
 ring_out_r = ring_in_r + ring_wall;
 lip_in_r = 39;                           // the lip covers the rim of the disk
 lip_h = 3;
-z_lip = disk_h + lift_max;               // bottom of the lip
+z_lip = disk_h + clr;                    // bottom of the lip
 ring_h = z_lip + lip_h;
 flange_r = 32;                           // radius of the neck at the disk
 neck_h = 29;          // height of the neck from the disk to the lower exit point
@@ -207,16 +214,14 @@ module neck() {
 
 // cone, stem, retaining disc, turntable with the neck, stop pin and pointer
 // ---- part 1: the stand ----
-// disk with notches (open at the bottom) at angles a0 + k * step_angle,
+// disk with the stop groove (open at the bottom, radial end faces),
 // pointer on its top at angle a0, the neck
 module stand_base() {
     color(stand_color) {
         difference() {
             cylinder(r = disk_r, h = disk_h, $fn = 120);
-            for (k = [0 : n_steps - 1])
-                rotate(a0 + k * step_angle)
-                    translate([disk_r - notch_depth, -notch_w / 2, -1])
-                        cube([notch_depth + 1, notch_w, notch_h + 1]);
+            translate([0, 0, -1])
+                arc_band(disk_r - groove_depth, disk_r + 1, groove_a0, groove_a1, groove_h + 1);
         }
         translate([0, 0, z_neck - 0.01]) neck();
     }
@@ -247,11 +252,8 @@ module ring() {
             translate([0, 0, -1]) cylinder(r = ring_in_r, h = z_lip + 1, $fn = 120);
             translate([0, 0, -1]) cylinder(r = lip_in_r, h = ring_h + 2, $fn = 120);
         }
-        // teeth: in the notches of the disk, with clearance clr all around
-        for (k = [0 : n_steps - 1])
-            rotate(a0 + k * step_angle)
-                translate([disk_r - notch_depth + clr, -tooth_w / 2, 0])
-                    cube([ring_in_r - (disk_r - notch_depth + clr) + 0.5, tooth_w, tooth_h]);
+        // stop tooth (radial side faces), in the groove of the disk
+        arc_band(tooth_in_r, ring_in_r + 0.5, tooth_at - tooth_a / 2, tooth_at + tooth_a / 2, tooth_h);
     }
     // curved arrow on the lip, from angle a0 to a0 + step_angle (counterclockwise)
     head_a = arrow_head_len / arrow_r * 180 / PI;
@@ -274,7 +276,7 @@ module ring() {
 // ---- assembly (= the print: both parts as printed, stand on the floor) ----
 if (part == "assembly") {
     ring();
-    translate([0, 0, max(0, min(lift_max, lift))]) rotate(turn) stand();
+    translate([0, 0, max(0, min(clr, lift))]) rotate(max(0, min(step_angle, turn))) stand();
 }
 if (part == "stand") stand();
 if (part == "ring") ring();
@@ -283,7 +285,8 @@ if (part == "ring") ring();
 assert(len(ico_edges) == 30, "icosahedron: 30 edges");
 assert(len(oct_edges) == 12, "octahedron: 12 edges");
 assert(len(top_anchors) >= 1 && len(bot_anchors) >= 1, "axis anchors");
-assert(abs(n_steps * step_angle - 360) < 1e-6, "step_angle must divide 360");
-assert(lift_max - tooth_h >= clr, "lifting must clear the teeth");
+assert(abs(round(360 / step_angle) * step_angle - 360) < 1e-6, "step_angle must divide 360");
+assert(groove_a1 - groove_a0 < 360 - 20, "the groove must leave the disk in one piece");
+assert(groove_h + clr < disk_h - 2, "the groove must stay below the top of the disk");
 assert(lip_in_r > flange_r + clr, "the neck must pass through the lip");
-assert(lip_in_r < disk_r - notch_depth, "the lip must cover the rim of the disk");
+assert(lip_in_r < disk_r - groove_depth, "the lip must cover the rim of the disk");
