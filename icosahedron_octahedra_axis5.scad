@@ -1,5 +1,5 @@
-// Icosahedron with its five inscribed regular octahedra, on a stand that
-// lets it rotate about one rotation axis of the icosahedron.
+// Icosahedron with its five inscribed regular octahedra, on a stand with
+// a ring, for rotating it by the basic rotation about one rotation axis.
 //
 // Each octahedron has its 6 vertices at 6 of the 30 edge midpoints of the
 // icosahedron, so the octahedra hang on the icosahedron frame without any
@@ -7,30 +7,27 @@
 // the 5-fold axis through (0, 1, phi); it has the same color in all files
 // of this series.
 //
-// The whole model is ONE print: the base and the rotor are printed together,
-// already interlocked, with clearance gaps between them (print-in-place).
-//
-// Stationary part (dark): the base, with a conical cup, a closed cavity
-// under it (with powder escape holes in its floor), an arc slot, and a
-// curved arrow marked with the basic rotation angle.
-// Rotating part (rotor): a cone sitting in the cup, a stem through the
-// throat of the cup ending in a retaining disc inside the cavity (so the
-// rotor cannot be pulled out), the turntable with a smooth neck, the
-// icosahedron with the octahedra, the axis rod (black) through the whole
-// model, and on top of it the permutation label and the arrowhead.
-// (The axis rod has to rotate with the model: octahedron edges cross the
-// axis, and they are fused to the rod.)
-// Plain bearing: after printing, the rotor drops by its weight until its
-// cone rests on the cup (a drop of clr / sin(45 deg)); the cone contact
-// centers the rotor. All gaps are at least clr in the printed position.
-// A pin under the turntable runs in the arc slot of the base, so the rotor
-// turns by exactly the basic angle, from one end of the slot to the other.
+// Two parts, printed together already threaded on each other (print in
+// place), with clearance gaps of at least clr between them:
+//  - the stand: a disk standing on the floor, the neck, the icosahedron
+//    with the octahedra, the axis rod (black) through the whole model, and
+//    on top of it the permutation label and the arrowhead. The rim of the
+//    disk has n = 360 / step_angle notches, open at the bottom.
+//  - the ring: it also stands on the floor, around the disk. Teeth on its
+//    inner wall sit in the notches of the disk; a lip on its top passes
+//    over the rim of the disk. The ring cannot come off: its lip is too
+//    small to pass over the icosahedron.
+// To rotate: hold the ring, lift the icosahedron until the disk meets the
+// lip (this lifts the notches off the teeth), turn by one step, and put it
+// down: the teeth fall into the next notches. The arrow on the lip shows
+// the direction and the angle of one step; the pointer on the disk shows
+// the current position.
 //
 // Orientation: the axis points up (towards the arrowhead). The rotation is
-// counterclockwise seen from above (right-hand rule), as the base arrow
-// shows. The label gives the permutation of the five octahedra induced by
-// this rotation, as a product of disjoint cycles; each cycle is the list of
-// the colors in it, in parentheses. A cycle (a b c) means that the
+// counterclockwise seen from above (right-hand rule), as the arrow on the
+// ring shows. The label gives the permutation of the five octahedra induced
+// by this rotation, as a product of disjoint cycles; each cycle is the list
+// of the colors in it, in parentheses. A cycle (a b c) means that the
 // rotation takes octahedron a to the position of b, b to c, and c to a.
 // Read the label from its front (the side of the colored dots).
 
@@ -42,10 +39,9 @@ step_angle = 72;                       // basic rotation angle (degrees)
 cycles = [[0, 1, 2, 3, 4]];
 
 /* [Display] */
-part = "assembly";   // [assembly, base, rotor]   assembly = the print
-turn = step_angle / 2;   // rotor position (0..step_angle); printed in the middle,
-                         // so that the pin touches neither end of the slot
-seated = false;      // preview the rotor dropped onto the cup (after printing)
+part = "assembly";   // [assembly, stand, ring]   assembly = the print
+turn = 0;            // preview the stand turned by this angle (multiples of step_angle)
+lift = 0;            // preview the stand lifted by this height (0..lift_max)
 
 /* [Size] */
 scale_mm = 30;        // icosahedron edge length = 2 * scale_mm
@@ -55,32 +51,32 @@ rod_r = 2.5;          // radius of the axis rod (mm)
 $fn = 24;
 
 colors = ["red", "gold", "limegreen", "deepskyblue", "magenta"];
-stand_color = "dimgray";
-frame_color = "white";
+stand_color = "white";
+ring_color = "dimgray";
 rod_color = "black";
 
 // ---- mechanical dimensions (mm) ----
 clr = 0.7;            // print-in-place clearance (Shapeways full-color MJF: >= 0.6)
-base_r = 55; base_h = 16;
-cone_r0 = 7; cone_r1 = 14; cone_h = 7;   // conical cup, 45 degree half angle
-drop = clr * sqrt(2);                    // vertical gap of the cones as printed
-floor_t = 2;          // floor of the cavity
-disc_r = 11; disc_t = 2.5;               // retaining disc
-gap_low = drop + 0.4; // under the disc: more than the drop
-cav_h = gap_low + disc_t + clr;
-z_cav_top = floor_t + cav_h;
-stem_r = cone_r0 - clr;                  // stem through the throat
-// powder escape holes in the cavity floor, just outside the disc
-esc_d = 4; esc_n = 4; esc_path_r = disc_r + 0.5 + esc_d / 2;
-cav_r = esc_path_r + esc_d / 2 + 0.5;    // cavity around the disc
-flange_gap = drop + clr + 0.3;           // under the flange, as printed
-flange_r = 32; flange_h = 4;
-neck_h = 29;          // height of the neck from the flange to the lower exit point
+n_steps = round(360 / step_angle);
+disk_r = 45; disk_h = 8;                 // disk of the stand, on the floor
+notch_depth = 4;                         // radial depth of the notches
+tooth_w = 6; tooth_h = 3;                // teeth of the ring (tangential width, height)
+notch_w = tooth_w + 2 * clr;
+notch_h = tooth_h + clr;
+lift_max = tooth_h + 1.5;                // lift until the disk meets the lip
+ring_wall = 4.3;
+ring_in_r = disk_r + clr;
+ring_out_r = ring_in_r + ring_wall;
+lip_in_r = 39;                           // the lip covers the rim of the disk
+lip_h = 3;
+z_lip = disk_h + lift_max;               // bottom of the lip
+ring_h = z_lip + lip_h;
+flange_r = 32;                           // radius of the neck at the disk
+neck_h = 29;          // height of the neck from the disk to the lower exit point
 neck_top_r = 8;       // radius of the neck at the lower exit point = radius of the ball there
-pin_r = 2.5; pin_path_r = 24; slot_depth = 4; slot_clr = clr;
-a0 = -90 - step_angle / 2;   // start angle of the travel (arrow centered at the front)
-slot_clr_a = slot_clr / pin_path_r * 180 / PI;   // clearance as an angle on the pin path
-arrow_r = 41; arrow_w = 3; arrow_head_len = 9; arrow_head_w = 8;
+a0 = -90 - step_angle / 2;               // tail of the arrow (arrow centered at the front)
+arrow_r = (lip_in_r + ring_out_r) / 2 + 1.5;
+arrow_w = 2.5; arrow_head_len = 7; arrow_head_w = 6;
 label_gap = 12;       // from the upper exit point of the axis to the label
 label_h = 18; label_t = 4; dot_r = 4.5; paren_size = 13;
 
@@ -116,9 +112,8 @@ h_exit = max([for (v = ico_v) v * u]);      // where the axis leaves the icosahe
 top_anchors = [for (v = ico_v) if (close(v * u, h_exit)) v];
 bot_anchors = [for (v = ico_v) if (close(v * u, -h_exit)) v];
 
-// ---- heights along the axis (z) ----
-z_flange = base_h + flange_gap;        // bottom of the turntable (as printed)
-z_neck = z_flange + flange_h;          // bottom of the neck
+// ---- heights along the axis (z = 0 is the floor) ----
+z_neck = disk_h;                       // bottom of the neck
 z_bot = z_neck + neck_h;               // lower exit point of the axis
 zc = z_bot + h_exit * scale_mm;        // center of the icosahedron
 z_top = zc + h_exit * scale_mm;        // upper exit point
@@ -146,18 +141,6 @@ module arc_band(r1, r2, a_start, a_end, h) {   // annular sector, angles in degr
             [for (i = [0 : n]) let (a = a_start + (a_end - a_start) * i / n) r2 * [cos(a), sin(a)]],
             [for (i = [n : -1 : 0]) let (a = a_start + (a_end - a_start) * i / n) r1 * [cos(a), sin(a)]]
         ));
-}
-
-module arc_slot(r, a_start, a_end, w, h) {      // slot of width w along an arc, rounded ends
-    n = max(2, ceil(abs(a_end - a_start) / 3));
-    for (i = [0 : n - 1]) {
-        a = a_start + (a_end - a_start) * i / n;
-        b = a_start + (a_end - a_start) * (i + 1) / n;
-        hull() {
-            translate(r * [cos(a), sin(a), 0]) cylinder(r = w / 2, h = h, $fn = 48);
-            translate(r * [cos(b), sin(b), 0]) cylinder(r = w / 2, h = h, $fn = 48);
-        }
-    }
 }
 
 // ---- label: "(" dots ")" for each cycle, on the front face (-y) ----
@@ -190,7 +173,6 @@ module label() {
     }
 }
 
-// ---- rotor ----
 module frame() {   // icosahedron coordinates (mm)
     for (e = ico_edges)
         strut(scale_mm * ico_v[e[0]], scale_mm * ico_v[e[1]], ico_strut);
@@ -206,7 +188,7 @@ module octahedra() {
                 strut(scale_mm * oct_v[e[0]], scale_mm * oct_v[e[1]], obj_strut);
 }
 
-// smooth body of revolution from the flange (radius flange_r, horizontal
+// smooth body of revolution from the disk (radius flange_r, horizontal
 // tangent) to radius neck_top_r (vertical tangent) at the lower exit point,
 // where it continues smoothly into a ball of that radius around the lower
 // vertex; the profile is a quarter ellipse
@@ -224,33 +206,29 @@ module neck() {
 }
 
 // cone, stem, retaining disc, turntable with the neck, stop pin and pointer
-module turntable() {
-    color(frame_color) {
-        // retaining disc in the cavity, stem through the throat
-        translate([0, 0, floor_t + gap_low]) cylinder(r = disc_r, h = disc_t, $fn = 96);
-        translate([0, 0, floor_t + gap_low + disc_t - 0.01])
-            cylinder(r = stem_r, h = base_h - cone_h + drop - (floor_t + gap_low + disc_t) + 0.02, $fn = 96);
-        // cone resting in the cup (printed drop higher), collar up to the flange
-        translate([0, 0, base_h - cone_h + drop])
-            cylinder(r1 = cone_r0, r2 = cone_r1, h = cone_h, $fn = 96);
-        translate([0, 0, base_h + drop - 0.01])
-            cylinder(r = cone_r1, h = z_flange - base_h - drop + 0.02, $fn = 96);
-        // turntable: flange and neck
-        translate([0, 0, z_flange]) cylinder(r = flange_r, h = flange_h, $fn = 96);
+// ---- part 1: the stand ----
+// disk with notches (open at the bottom) at angles a0 + k * step_angle,
+// pointer on its top at angle a0, the neck
+module stand_base() {
+    color(stand_color) {
+        difference() {
+            cylinder(r = disk_r, h = disk_h, $fn = 120);
+            for (k = [0 : n_steps - 1])
+                rotate(a0 + k * step_angle)
+                    translate([disk_r - notch_depth, -notch_w / 2, -1])
+                        cube([notch_depth + 1, notch_w, notch_h + 1]);
+        }
         translate([0, 0, z_neck - 0.01]) neck();
-        // pin running in the arc slot of the base (at angle a0 when turn = 0)
-        rotate(a0) translate([pin_path_r, 0, base_h - slot_depth + drop + clr])
-            cylinder(r = pin_r, h = z_flange - (base_h - slot_depth + drop + clr) + 0.01, $fn = 48);
-        // pointer at angle a0, pointing at the tail of the base arrow
-        rotate(a0) translate([0, 0, z_flange])
-            linear_extrude(flange_h)
-                polygon([[flange_r - 3, -3], [arrow_r - arrow_w / 2 - 1.5, 0], [flange_r - 3, 3]]);
     }
+    // pointer, just inside the lip, pointing at the tail of the arrow
+    color("black") rotate(a0) translate([0, 0, disk_h - 0.01])
+        linear_extrude(1)
+            polygon([[flange_r + 1, -3], [lip_in_r - clr - 0.3, 0], [flange_r + 1, 3]]);
 }
 
-module rotor() {
-    turntable();
-    color(frame_color) translate([0, 0, zc]) align() frame();
+module stand() {
+    stand_base();
+    color(stand_color) translate([0, 0, zc]) align() frame();
     // the axis: rod through the model up to the label, then the arrowhead
     color(rod_color) {
         translate([0, 0, z_bot - 1]) cylinder(r = rod_r, h = z_label - z_bot + 1.01);
@@ -261,29 +239,23 @@ module rotor() {
     label();
 }
 
-// ---- stationary part ----
-module base() {
-    color(stand_color) difference() {
-        cylinder(r = base_r, h = base_h, $fn = 120);
-        // conical cup, throat, cavity for the retaining disc
-        translate([0, 0, base_h - cone_h])
-            cylinder(r1 = cone_r0, r2 = cone_r1, h = cone_h, $fn = 96);
-        translate([0, 0, base_h - 0.01]) cylinder(r = cone_r1, h = 1, $fn = 96);
-        translate([0, 0, z_cav_top - 0.01]) cylinder(r = cone_r0, h = base_h - cone_h - z_cav_top + 0.02, $fn = 96);
-        translate([0, 0, floor_t]) cylinder(r = cav_r, h = cav_h, $fn = 96);
-        // powder escape holes from the cavity through the bottom
-        for (i = [0 : esc_n - 1])
-            rotate(360 * i / esc_n) translate([esc_path_r, 0, -1])
-                cylinder(d = esc_d, h = floor_t + 2);
-        // arc slot: the pin center travels from angle a0 to angle a0 + step_angle;
-        // the slot ends are pulled in by the clearance, so the travel is exact
-        translate([0, 0, base_h - slot_depth])
-            arc_slot(pin_path_r, a0 + slot_clr_a, a0 + step_angle - slot_clr_a,
-                     2 * (pin_r + slot_clr), slot_depth + 1);
+// ---- part 2: the ring ----
+module ring() {
+    color(ring_color) {
+        difference() {
+            cylinder(r = ring_out_r, h = ring_h, $fn = 120);
+            translate([0, 0, -1]) cylinder(r = ring_in_r, h = z_lip + 1, $fn = 120);
+            translate([0, 0, -1]) cylinder(r = lip_in_r, h = ring_h + 2, $fn = 120);
+        }
+        // teeth: in the notches of the disk, with clearance clr all around
+        for (k = [0 : n_steps - 1])
+            rotate(a0 + k * step_angle)
+                translate([disk_r - notch_depth + clr, -tooth_w / 2, 0])
+                    cube([ring_in_r - (disk_r - notch_depth + clr) + 0.5, tooth_w, tooth_h]);
     }
-    // curved arrow from angle a0 to a0 + step_angle (counterclockwise) and its label
+    // curved arrow on the lip, from angle a0 to a0 + step_angle (counterclockwise)
     head_a = arrow_head_len / arrow_r * 180 / PI;
-    color("black") translate([0, 0, base_h]) rotate(a0) {
+    color("black") translate([0, 0, ring_h - 0.01]) rotate(a0) {
         arc_band(arrow_r - arrow_w / 2, arrow_r + arrow_w / 2, 0, step_angle - head_a, 1);
         linear_extrude(1)
             polygon([
@@ -291,24 +263,27 @@ module base() {
                 arrow_r * [cos(step_angle), sin(step_angle)],
                 (arrow_r + arrow_head_w / 2) * [cos(step_angle - head_a), sin(step_angle - head_a)]
             ]);
-        rotate(step_angle / 2)
-            translate([arrow_r + 8, 0, 0]) rotate(90)
-                linear_extrude(1)
-                    text(str(step_angle, "°"), size = 6.5, halign = "center", valign = "center");
     }
+    // the angle, on the outer wall of the ring below the middle of the arrow
+    color("black") rotate(a0 + step_angle / 2)
+        translate([ring_out_r - 0.01, 0, ring_h / 2]) rotate([90, 0, 90])
+            linear_extrude(1)
+                text(str(step_angle, "°"), size = 6, halign = "center", valign = "center");
 }
 
-// ---- assembly ----
+// ---- assembly (= the print: both parts as printed, stand on the floor) ----
 if (part == "assembly") {
-    base();
-    translate([0, 0, seated ? -drop : 0]) rotate(max(0, min(step_angle, turn))) rotor();
+    ring();
+    translate([0, 0, max(0, min(lift_max, lift))]) rotate(turn) stand();
 }
-if (part == "base") base();
-if (part == "rotor") rotor();
+if (part == "stand") stand();
+if (part == "ring") ring();
 
 // sanity checks
 assert(len(ico_edges) == 30, "icosahedron: 30 edges");
 assert(len(oct_edges) == 12, "octahedron: 12 edges");
 assert(len(top_anchors) >= 1 && len(bot_anchors) >= 1, "axis anchors");
-assert(z_cav_top < base_h - cone_h - 1.5, "ledge above the cavity too thin");
-assert(cav_r < pin_path_r - pin_r - slot_clr - 1, "cavity reaches the slot");
+assert(abs(n_steps * step_angle - 360) < 1e-6, "step_angle must divide 360");
+assert(lift_max - tooth_h >= clr, "lifting must clear the teeth");
+assert(lip_in_r > flange_r + clr, "the neck must pass through the lip");
+assert(lip_in_r < disk_r - notch_depth, "the lip must cover the rim of the disk");
