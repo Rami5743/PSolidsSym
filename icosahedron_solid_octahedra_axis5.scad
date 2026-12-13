@@ -69,7 +69,9 @@ ico_strut = 1.8 / 2;  // strut radius of the icosahedron (mm); thicker than the 
 wall_t = 0.84;        // wall thickness of the hollow octahedra (mm): supported wall
 hole_d = 4.2;         // diameter of the two escape holes (mm): the single-hole minimum 4.0 + 5%
 hole_off = 7;         // distance of the escape holes from the axis (mm)
-rod_r = 2.5;          // radius of the axis rod (mm)
+rod_r = 1.5;          // radius of the axis rod (mm)
+axis_head_r = 6;      // the arrowhead on top of the axis: base radius and height (mm)
+axis_head_h = 12;
 $fn = 24;
 
 colors = ["red", "gold", "limegreen", "deepskyblue", "magenta"];
@@ -158,7 +160,7 @@ z_bot = z_neck + neck_h;               // lower exit point of the axis
 zc = z_bot + h_exit * scale_mm;        // center of the icosahedron
 z_top = zc + h_exit * scale_mm;        // upper exit point
 z_label = z_top + label_gap;
-z_arrow = top_label ? z_label + label_h : z_top + label_gap;   // bottom of the arrowhead stem
+z_arrow = top_label ? z_label + label_h : z_top + label_gap;   // bottom of the arrowhead
 
 // ---- helpers ----
 module strut(a, b, r) {
@@ -325,9 +327,8 @@ module stand() {
     color(stand_color) translate([0, 0, zc]) align() frame();
     // the axis: rod through the model up to the label, then the arrowhead
     color(rod_color) {
-        translate([0, 0, z_bot - 1]) cylinder(r = rod_r, h = z_arrow - z_bot + 1.01);
-        translate([0, 0, z_arrow - 0.01]) cylinder(r = 3, h = 5.5);   // overlaps the cone
-        translate([0, 0, z_arrow + 5]) cylinder(r1 = 9, r2 = 0, h = 15);
+        translate([0, 0, z_bot - 1]) cylinder(r = rod_r, h = z_arrow - z_bot + 1.5);   // overlaps the cone
+        translate([0, 0, z_arrow]) cylinder(r1 = axis_head_r, r2 = 0, h = axis_head_h);
     }
     translate([0, 0, zc]) align() octahedra();
     if (top_label) label();
