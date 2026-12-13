@@ -16,8 +16,9 @@
 //  - the ring: a thin-walled cylinder without a floor, standing on the
 //    floor around the stand; the part of the stand that it hides is a
 //    (hollow, open at the bottom) cylinder of the same shape, with the
-//    clearance clr between them on all sides. The top of the ring is cut
-//    away around the neck, following its curve at the distance clr. The pointer is on
+//    clearance clr between them on all sides. The top of the ring has a
+//    straight hole; the stand goes on under it, and its neck starts to rise
+//    only inside the hole (at the distance clr from its edge). The pointer is on
 //    the neck, just above the lip. One stop tooth on the inner wall
 //    runs in the groove of the disk. The ring cannot come off: its lip is
 //    too small to pass over the icosahedron.
@@ -85,7 +86,8 @@ ring_in_r = disk_r + clr;
 ring_out_r = ring_in_r + ring_wall;
 z_lip = disk_h + clr;                    // bottom of the lip
 ring_h = z_lip + lip_h;
-flange_r = 32;                           // radius of the neck at the disk
+hole_r = 24;                             // radius of the (straight) hole in the top of the ring
+flange_r = hole_r - clr;                 // radius of the neck at the disk: it rises only inside the hole
 neck_h = 29;          // height of the neck from the disk to the lower exit point
 neck_top_r = 8;       // radius of the neck at the lower exit point = radius of the ball there
 a0 = -90 - step_angle / 2;               // tail of the arrow (arrow centered at the front)
@@ -256,11 +258,7 @@ module base_cavity() {
     }
 }
 
-// radius of the inner edge of the lip at height z (the neck offset by clr)
-function lip_edge_r(z) = max([for (q = neck_pts) let (dz = q[1] + z_neck - z)
-    if (abs(dz) < clr) q[0] + sqrt(clr * clr - dz * dz)]);
-lip_top_r = lip_edge_r(ring_h);
-ptr_tip_r = lip_top_r + ptr_over;
+ptr_tip_r = hole_r + ptr_over;
 arrow_r = ptr_tip_r + 1.5 + arrow_head_w / 2;
 
 // cone, stem, retaining disc, turntable with the neck, stop pin and pointer
@@ -281,7 +279,7 @@ module stand_base() {
     // pointing at the tail of the arrow
     color("black") rotate(a0) translate([0, 0, ring_h + clr])
         linear_extrude(ptr_h)
-            polygon([[lip_top_r - 9, -ptr_w / 2], [ptr_tip_r, 0], [lip_top_r - 9, ptr_w / 2]]);
+            polygon([[neck_top_r, -ptr_w / 2], [ptr_tip_r, 0], [neck_top_r, ptr_w / 2]]);
 }
 
 module stand() {
@@ -300,11 +298,12 @@ module stand() {
 // ---- part 2: the ring ----
 module ring() {
     color(ring_color) {
-        // the ring and its lip: everything within clr of the disk and the
-        // neck is removed, so the lip follows the neck at the distance clr
+        // thin-walled cylinder without a floor, with a straight hole of
+        // radius hole_r in its top; the neck rises only inside the hole
         rotate_extrude($fn = 96) difference() {
             square([ring_out_r, ring_h]);
-            offset(r = clr, $fn = 48) body_profile();
+            offset(r = clr, $fn = 48) square([disk_r, disk_h]);
+            translate([-1, -1]) square([hole_r + 1, ring_h + 2]);
         }
         // stop tooth (radial side faces), in the groove of the disk
         arc_band(tooth_in_r, ring_in_r + 0.5, tooth_at - tooth_a / 2, tooth_at + tooth_a / 2, tooth_h);
@@ -368,5 +367,6 @@ assert(len(top_anchors) >= 1 && len(bot_anchors) >= 1, "axis anchors");
 assert(abs(round(360 / step_angle) * step_angle - 360) < 1e-6, "step_angle must divide 360");
 assert(groove_a1 - groove_a0 < 360 - 20, "the groove must leave the disk in one piece");
 assert(groove_h + clr < disk_h - 2, "the groove must stay below the top of the disk");
-assert(lip_top_r < disk_r - groove_depth, "the lip must cover the rim of the disk");
+assert(hole_r < disk_r - groove_depth, "the top of the ring must cover the rim of the disk");
+assert(hole_r - flange_r >= clr - 1e-6, "the neck must rise inside the hole");
 assert(arrow_r + arrow_head_w / 2 < ring_out_r - 1, "the arrow must fit on the lip");
