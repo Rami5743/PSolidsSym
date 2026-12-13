@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>העשרימון וחמשת התמניונים: חבורת הסיבובים כחבורת התמורות הזוגיות</title>
+<style>
+  :root { --ink: #1d1d1f; --muted: #5f6368; --line: #e3e3e6; --accent: #1a5fb4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", "Arial Hebrew", Arial, sans-serif; color: var(--ink);
+         background: #fafafa; line-height: 1.6; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 18px 60px; }
+  h1 { font-size: 1.7rem; margin: 0.2em 0 0.4em; }
+  h2 { font-size: 1.25rem; margin: 1.6em 0 0.5em; border-bottom: 1px solid var(--line); padding-bottom: 0.2em; }
+  p { margin: 0.5em 0; }
+  .m { direction: ltr; unicode-bidi: isolate; font-family: "Cambria Math", "Times New Roman", serif; white-space: nowrap; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .tabs button { font: inherit; padding: 6px 14px; border: 1px solid var(--line); background: #fff;
+                 border-radius: 18px; cursor: pointer; }
+  .tabs button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  #viewer { position: relative; width: 100%; height: min(72vh, 640px); background: #fff;
+            border: 1px solid var(--line); border-radius: 10px; overflow: hidden; touch-action: none; }
+  #viewer canvas { display: block; width: 100%; height: 100%; }
+  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+             color: var(--muted); pointer-events: none; }
+  .control { display: flex; align-items: center; gap: 14px; margin: 12px 0 4px; }
+  .control input { flex: 1; direction: ltr; accent-color: var(--accent); height: 28px; }
+  .control .val { min-width: 4.5em; text-align: center; font-variant-numeric: tabular-nums; }
+  .info { color: var(--muted); font-size: 0.95rem; }
+  .dot { display: inline-block; width: 0.85em; height: 0.85em; border-radius: 50%; vertical-align: -0.08em;
+         margin: 0 0.12em; border: 1px solid rgba(0,0,0,.25); }
+  .perm { white-space: nowrap; font-size: 1.15em; }
+  table { border-collapse: collapse; width: 100%; margin: 0.6em 0; background: #fff; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: center; }
+  th { background: #f2f2f4; font-weight: 600; }
+  a { color: var(--accent); }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./web/three/build/three.module.js",
+               "three/addons/": "./web/three/addons/" } }
+</script>
+</head>
+<body>
+<main>
+<h1>העשרימון וחמשת התמניונים</h1>
+
+<h2>מה רואים בדגמים</h2>
+<p>
+לעשרימון המשוכלל יש 30 צלעות. את 30 אמצעי הצלעות אפשר לחלק לחמש קבוצות של שש נקודות,
+כך שכל קבוצה היא קבוצת הקודקודים של תמניון משוכלל. כך מתקבלים חמישה תמניונים משוכללים החסומים
+בעשרימון. בדגמים כל תמניון צבוע בצבע משלו:
+<span class="dot" style="background:red"></span>אדום,
+<span class="dot" style="background:gold"></span>צהוב,
+<span class="dot" style="background:limegreen"></span>ירוק,
+<span class="dot" style="background:deepskyblue"></span>תכלת ו
+<span class="dot" style="background:magenta"></span>סגול.
+</p>
+<p>
+<b>חבורת הסיבובים של העשרימון</b> היא חבורת הסיבובים של המרחב שמעבירים את העשרימון לעצמו. יש בה 60 איברים.
+כל סיבוב כזה מעביר גם את חמשת התמניונים זה לזה, ולכן קובע תמורה של חמשת הצבעים.
+רק סיבוב הזהות משאיר את כל חמשת התמניונים במקומם, ולכן התמורות האלה מזהות את חבורת הסיבובים עם
+תת־חבורה בת 60 איברים של חבורת התמורות <span class="m">S<sub>5</sub></span>.
+כל התמורות שמתקבלות הן זוגיות. יש בדיוק 60 תמורות זוגיות של חמישה איברים, ולכן חבורת הסיבובים של העשרימון
+איזומורפית לחבורת התמורות הזוגיות <span class="m">A<sub>5</sub></span>.
+</p>
+<p>
+כל סיבוב שאינו הזהות הוא סיבוב סביב ציר שעובר במרכז העשרימון. יש שלושה סוגים של צירים,
+וסוג הציר קובע את מבנה המחזורים של התמורה:
+</p>
+<table>
+  <tr><th>הציר עובר דרך</th><th>מספר הצירים</th><th>הסיבוב הבסיסי</th><th>סיבובים שאינם הזהות</th><th>התמורה</th></tr>
+  <tr><td>שני קודקודים נגדיים</td><td>6</td><td>72°</td><td>6 · 4 = 24</td><td>מחזור באורך 5</td></tr>
+  <tr><td>מרכזי שתי פאות נגדיות</td><td>10</td><td>120°</td><td>10 · 2 = 20</td><td>מחזור באורך 3; שני תמניונים נשארים במקומם</td></tr>
+  <tr><td>אמצעי שתי צלעות נגדיות</td><td>15</td><td>180°</td><td>15 · 1 = 15</td><td>מכפלה של שני חילופים; תמניון אחד נשאר במקומו</td></tr>
+</table>
+<p>
+יחד עם הזהות: <span class="m">1 + 24 + 20 + 15 = 60</span>. זו בדיוק החלוקה של
+<span class="m">A<sub>5</sub></span> לפי מבנה המחזורים: הזהות, 24 מחזורים באורך 5, 20 מחזורים באורך 3,
+ו־15 מכפלות של שני חילופים זרים.
+</p>
+<p>
+כל דגם מראה ציר אחד מכל סוג. החץ שעל הציר קובע את כיוונו, והסיבוב הבסיסי הוא נגד כיוון השעון במבט מראש החץ.
+על הטבעת שבבסיס מופיעה התמורה של הסיבוב הבסיסי, כמכפלה של מחזורים זרים של צבעים.
+מחזור <bdo dir="ltr" class="perm">(<span class="dot" style="background:gold"></span><span class="dot" style="background:limegreen"></span><span class="dot" style="background:magenta"></span>)</bdo>
+פירושו שהסיבוב מעביר את התמניון הצהוב למקומו של הירוק, את הירוק למקומו של הסגול, ואת הסגול למקומו של הצהוב.
+תמניונים שנשארים במקומם אינם מופיעים.
+</p>
+
+<h2>צפייה בתלת־ממד</h2>
+<div class="tabs" id="tabs">
+  <button data-k="axis5" class="on">ציר מסדר 5</button>
+  <button data-k="axis3">ציר מסדר 3</button>
+  <button data-k="axis2">ציר מסדר 2</button>
+</div>
+<p class="info" id="axisinfo"></p>
+<div id="viewer"><div id="loading">טוען…</div></div>
+<div class="control">
+  <span>סיבוב:</span>
+  <input id="turn" type="range" min="0" max="72" step="0.5" value="0">
+  <span class="val" id="turnval">0°</span>
+</div>
+<p class="info">גרירת הסמן מסובבת את העשרימון סביב הציר, מהמצב ההתחלתי ועד הסיבוב הבסיסי.
+גרירה בתוך החלון מסובבת את נקודת המבט, וגלגלת העכבר (או צביטה) מקרבת ומרחיקה.</p>
+
+<h2>קבצים להורדה</h2>
+<table>
+  <tr><th>ציר</th><th>מקור (OpenSCAD)</th><th>STL צבעוני</th><th>VRML צבעוני</th></tr>
+  <tr><td>מסדר 5</td>
+      <td><a href="icosahedron_solid_octahedra_axis5.scad" download>scad</a></td>
+      <td><a href="models/icosahedron_solid_octahedra_axis5.stl" download>stl</a></td>
+      <td><a href="models/icosahedron_solid_octahedra_axis5.wrl" download>wrl</a></td></tr>
+  <tr><td>מסדר 3</td>
+      <td><a href="icosahedron_solid_octahedra_axis3.scad" download>scad</a></td>
+      <td><a href="models/icosahedron_solid_octahedra_axis3.stl" download>stl</a></td>
+      <td><a href="models/icosahedron_solid_octahedra_axis3.wrl" download>wrl</a></td></tr>
+  <tr><td>מסדר 2</td>
+      <td><a href="icosahedron_solid_octahedra_axis2.scad" download>scad</a></td>
+      <td><a href="models/icosahedron_solid_octahedra_axis2.stl" download>stl</a></td>
+      <td><a href="models/icosahedron_solid_octahedra_axis2.wrl" download>wrl</a></td></tr>
+</table>
+<p class="info">המידות במילימטרים. בקובצי ה־STL הצבע שמור לכל משולש בנפרד, בפורמט של Materialise Magics
+(כותרת COLOR=). קובצי ה־VRML שומרים צבע לכל פאה.</p>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const COLORS = { red: 'אדום', gold: 'צהוב', limegreen: 'ירוק', deepskyblue: 'תכלת', magenta: 'סגול' };
+const C = Object.keys(COLORS);
+const dot = c => `<span class="dot" style="background:${c}"></span>`;
+const perm = cycles => '<bdo dir="ltr" class="perm">' + cycles.map(cy => '(' + cy.map(i => dot(C[i])).join('') + ')').join('') + '</bdo>';
+const AXES = {
+  axis5: { step: 72,  cycles: [[0, 1, 2, 3, 4]], text: 'ציר דרך שני קודקודים נגדיים. סיבוב בסיסי של 72°, והתמורה: ' },
+  axis3: { step: 120, cycles: [[1, 4, 2]],       text: 'ציר דרך מרכזי שתי פאות נגדיות. סיבוב בסיסי של 120°, והתמורה: ' },
+  axis2: { step: 180, cycles: [[1, 2], [3, 4]],  text: 'ציר דרך אמצעי שתי צלעות נגדיות. סיבוב בסיסי של 180°, והתמורה: ' },
+};
+
+const box = document.getElementById('viewer');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+box.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#ffffff');
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 1.6));
+const key = new THREE.DirectionalLight(0xffffff, 1.8); key.position.set(150, 300, 250); scene.add(key);
+const fill = new THREE.DirectionalLight(0xffffff, 0.6); fill.position.set(-250, 80, -150); scene.add(fill);
+const camera = new THREE.PerspectiveCamera(30, 1, 1, 5000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+const loader = new GLTFLoader();
+const cache = {};
+let current = null, stand = null;
+
+function resize() {
+  const w = box.clientWidth, h = box.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+
+function build(gltf) {
+  const root = new THREE.Group(), st = new THREE.Group(), rg = new THREE.Group();
+  root.add(st, rg);
+  const meshes = [];
+  gltf.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
+  for (const o of meshes) {
+    const [part, col] = o.name.split('_');
+    const g = toCreasedNormals(o.geometry, Math.PI / 6);
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(col), roughness: 0.55, metalness: 0 }));
+    m.applyMatrix4(o.matrixWorld);
+    (part === 'stand' ? st : rg).add(m);
+  }
+  return { root, stand: st };
+}
+
+function show(k) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  const a = AXES[k];
+  document.getElementById('axisinfo').innerHTML = a.text + perm(a.cycles);
+  const slider = document.getElementById('turn');
+  slider.max = a.step; slider.value = 0; setTurn(0);
+  const done = obj => {
+    if (current) scene.remove(current.root);
+    current = obj; stand = obj.stand; scene.add(obj.root); setTurn(0); fit(obj.root);
+    document.getElementById('loading').style.display = 'none';
+  };
+  if (cache[k]) { done(cache[k]); return; }
+  document.getElementById('loading').style.display = 'flex';
+  loader.load(`web/${k}.glb`, gltf => { cache[k] = build(gltf); done(cache[k]); },
+              undefined, e => { document.getElementById('loading').textContent = 'שגיאה בטעינת הדגם'; console.error(e); });
+}
+
+function fit(obj) {   // frame the whole model, seen from the front and slightly above
+  const bb = new THREE.Box3().setFromObject(obj), c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
+  const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const d = 1.15 * Math.max(sz.y / 2 / t, Math.max(sz.x, sz.z) / 2 / (t * camera.aspect)) + Math.max(sz.x, sz.z) / 2;
+  const el = THREE.MathUtils.degToRad(18);
+  controls.target.copy(c);
+  camera.position.set(c.x, c.y + d * Math.sin(el), c.z + d * Math.cos(el));
+  controls.update();
+}
+
+function setTurn(deg) {
+  document.getElementById('turnval').textContent = (+deg).toFixed(deg % 1 ? 1 : 0) + '°';
+  if (stand) stand.rotation.y = THREE.MathUtils.degToRad(deg);
+}
+document.getElementById('turn').addEventListener('input', e => setTurn(+e.target.value));
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.k)));
+
+camera.position.set(0, 170, 340);
+controls.target.set(0, 88, 0);
+controls.update();
+resize();
+show('axis5');
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>
