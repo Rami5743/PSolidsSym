@@ -88,10 +88,9 @@ z_lip = disk_h + clr;                    // bottom of the lip
 ring_h = z_lip + lip_h;
 hole_r = 24;                             // radius of the (straight) hole in the top of the ring
 flange_r = hole_r - clr;                 // radius of the neck at the disk: it rises only inside the hole
-neck_h = 29;          // height of the neck from the disk to the lower exit point
+neck_h = 29 - lip_h - clr;   // height of the neck from the top of the ring to the lower exit point
 neck_top_r = 8;       // radius of the neck at the lower exit point = radius of the ball there
 a0 = -90 - step_angle / 2;               // tail of the arrow (arrow centered at the front)
-ptr_over = 6;        // how far the pointer reaches over the lip
 ptr_h = 3;           // height of the pointer
 ptr_w = 8;           // width of the base of the pointer
 arrow_w = 2.5; arrow_head_len = 7; arrow_head_w = 6;
@@ -140,7 +139,7 @@ top_anchors = [for (v = ico_v) if (close(v * u, h_exit)) v];
 bot_anchors = [for (v = ico_v) if (close(v * u, -h_exit)) v];
 
 // ---- heights along the axis (z = 0 is the floor) ----
-z_neck = disk_h;                       // bottom of the neck
+z_neck = ring_h;                       // bottom of the neck = the top of the ring
 z_bot = z_neck + neck_h;               // lower exit point of the axis
 zc = z_bot + h_exit * scale_mm;        // center of the icosahedron
 z_top = zc + h_exit * scale_mm;        // upper exit point
@@ -234,6 +233,7 @@ module neck() { rotate_extrude($fn = 96) polygon(neck_pts); }
 // profile (r, z) of the disk and the neck, z = 0 the floor
 module body_profile() {
     square([disk_r, disk_h]);
+    square([flange_r, z_neck]);   // inside the hole, the stand rises to the top of the ring
     translate([0, z_neck - 0.01]) polygon(neck_pts);
 }
 // the hollow of the base: the body offset inwards by base_t, open at the
@@ -258,8 +258,8 @@ module base_cavity() {
     }
 }
 
-ptr_tip_r = hole_r + ptr_over;
-arrow_r = ptr_tip_r + 1.5 + arrow_head_w / 2;
+ptr_tip_r = flange_r - 0.3;            // the pointer ends at the edge of the hole
+arrow_r = hole_r + 2 + arrow_head_w / 2;
 
 // cone, stem, retaining disc, turntable with the neck, stop pin and pointer
 // ---- part 1: the stand ----
@@ -269,15 +269,18 @@ module stand_base() {
     color(stand_color) difference() {
         union() {
             cylinder(r = disk_r, h = disk_h, $fn = 96);
+            // inside the hole of the ring the stand rises to the top of the
+            // ring (flush with it), and the neck starts there
+            cylinder(r = flange_r, h = z_neck, $fn = 96);
             translate([0, 0, z_neck - 0.01]) neck();
         }
         translate([0, 0, -1])
             arc_band(disk_r - groove_depth, disk_r + 1, groove_a0, groove_a1, groove_h + 1);
         base_cavity();
     }
-    // pointer: on the neck, clr above the lip, reaching ptr_over over it,
+    // pointer: on the base of the neck, up to the edge of the hole,
     // pointing at the tail of the arrow
-    color("black") rotate(a0) translate([0, 0, ring_h + clr])
+    color("black") rotate(a0) translate([0, 0, z_neck - 0.01])
         linear_extrude(ptr_h)
             polygon([[neck_top_r, -ptr_w / 2], [ptr_tip_r, 0], [neck_top_r, ptr_w / 2]]);
 }
