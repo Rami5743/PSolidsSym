@@ -20,7 +20,7 @@
 // place), with clearance gaps of at least clr between them:
 //  - the stand: a disk standing on the floor, the neck, the icosahedron
 //    with the octahedra, the axis rod (black) through the whole model, and
-//    on top of it the permutation label and the arrowhead. The rim of the
+//    the arrowhead on top of it. The rim of the
 //    disk has one arc groove, open at the bottom.
 //  - the ring: it also stands on the floor, around the disk, with the
 //    clearance clr between them on all sides; the lip on its top covers
@@ -32,18 +32,18 @@
 // takes its weight off the floor and reduces friction; this is optional).
 // The groove is exactly step_angle wider than the tooth, so the rotation
 // stops after exactly one step, at both ends. The arrow on the lip shows
-// the direction and the angle of the step; the pointer on the disk points
+// the direction, and the number below it the angle, of the step; the
+// front of the ring shows the permutation. The pointer on the neck points
 // at the tail of the arrow before the rotation and at its head after it.
 // The model is printed at mid-travel (turn = step_angle / 2), so that the
 // tooth touches neither end of the groove during the print.
 //
 // Orientation: the axis points up (towards the arrowhead). The rotation is
 // counterclockwise seen from above (right-hand rule), as the arrow on the
-// ring shows. The label gives the permutation of the five octahedra induced
+// ring shows. The front of the ring gives the permutation of the five octahedra induced
 // by this rotation, as a product of disjoint cycles; each cycle is the list
 // of the colors in it, in parentheses. A cycle (a b c) means that the
 // rotation takes octahedron a to the position of b, b to c, and c to a.
-// Read the label from its front (the side of the colored dots).
 
 /* [This version] */
 axis_dir = [0, 1, (1 + sqrt(5)) / 2];  // in icosahedron coordinates
@@ -97,9 +97,9 @@ ptr_over = 6;        // how far the pointer reaches over the lip
 ptr_h = 3;           // height of the pointer
 ptr_w = 8;           // width of the base of the pointer
 arrow_w = 2.5; arrow_head_len = 7; arrow_head_w = 6;
-label_gap = 12;       // from the upper exit point of the axis to the label
+label_gap = 12;       // from the upper exit point of the axis to the label (or to the arrowhead)
 label_h = 18; label_t = 4; dot_r = 4.5; paren_size = 13;
-top_label = true;     // the permutation label under the arrowhead (it is also on the ring)
+top_label = false;    // an extra permutation label under the arrowhead (the permutation is on the ring)
 ring_label_scale = 0.8;   // size of the permutation on the front of the ring, relative to the top label
 angle_text_size = 7;  // the angle, on the top of the ring below the arrow
 bold_font = "Liberation Sans:style=Bold";
@@ -147,6 +147,7 @@ z_bot = z_neck + neck_h;               // lower exit point of the axis
 zc = z_bot + h_exit * scale_mm;        // center of the icosahedron
 z_top = zc + h_exit * scale_mm;        // upper exit point
 z_label = z_top + label_gap;
+z_arrow = top_label ? z_label + label_h : z_top + label_gap;   // bottom of the arrowhead stem
 
 // ---- helpers ----
 module strut(a, b, r) {
@@ -310,9 +311,9 @@ module stand() {
     color(stand_color) translate([0, 0, zc]) align() frame();
     // the axis: rod through the model up to the label, then the arrowhead
     color(rod_color) {
-        translate([0, 0, z_bot - 1]) cylinder(r = rod_r, h = z_label - z_bot + 1.01);
-        translate([0, 0, z_label + label_h - 0.01]) cylinder(r = 3, h = 5.5);   // overlaps the cone
-        translate([0, 0, z_label + label_h + 5]) cylinder(r1 = 9, r2 = 0, h = 15);
+        translate([0, 0, z_bot - 1]) cylinder(r = rod_r, h = z_arrow - z_bot + 1.01);
+        translate([0, 0, z_arrow - 0.01]) cylinder(r = 3, h = 5.5);   // overlaps the cone
+        translate([0, 0, z_arrow + 5]) cylinder(r1 = 9, r2 = 0, h = 15);
     }
     translate([0, 0, zc]) align() octahedra();
     if (top_label) label();
@@ -343,7 +344,7 @@ module ring() {
     }
     // the angle, on the top of the ring below (outside) the middle of the arrow
     color("black") rotate(a0 + step_angle / 2)
-        translate([arrow_r + arrow_w / 2 + 1.5 + angle_text_size / 2, 0, ring_h - 0.01])
+        translate([arrow_r + arrow_w / 2 + 3.5 + angle_text_size / 2, 0, ring_h - 0.01])
             rotate(90) linear_extrude(1)
                 text(str(step_angle, "°"), size = angle_text_size, font = bold_font,
                      halign = "center", valign = "center");
