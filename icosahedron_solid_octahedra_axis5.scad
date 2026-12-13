@@ -1,0 +1,337 @@
+// Icosahedron with its five inscribed regular octahedra as solids, on a
+// stand with a ring, for rotating it by the basic rotation about one
+// rotation axis.
+//
+// Each octahedron has its 6 vertices at 6 of the 30 edge midpoints of the
+// icosahedron, so the octahedra hang on the icosahedron frame without any
+// extra struts. The five octahedra are solid in appearance, but printed as
+// one hollow shell of thickness wall_t (the union of the octahedra minus the
+// union of the octahedra shrunk by wall_t towards the center), with two
+// escape holes for the powder at the bottom, next to the axis rod, where
+// they are hidden by the lower part of the model.
+// The 20 face planes of the compound are each shared by two octahedra
+// (coplanar faces), but the overlap of the two triangles lies inside the
+// other octahedra, so every visible point of the surface has one color. Octahedron k is octahedron 0 rotated by 72*k degrees about
+// the 5-fold axis through (0, 1, phi); it has the same color in all files
+// of this series.
+//
+// Two parts, printed together already threaded on each other (print in
+// place), with clearance gaps of at least clr between them:
+//  - the stand: a disk standing on the floor, the neck, the icosahedron
+//    with the octahedra, the axis rod (black) through the whole model, and
+//    on top of it the permutation label and the arrowhead. The rim of the
+//    disk has one arc groove, open at the bottom.
+//  - the ring: it also stands on the floor, around the disk, with the
+//    clearance clr between them on all sides; the lip on its top covers
+//    the disk and follows the neck at the distance clr. The pointer is on
+//    the neck, just above the lip. One stop tooth on the inner wall
+//    runs in the groove of the disk. The ring cannot come off: its lip is
+//    too small to pass over the icosahedron.
+// To rotate: hold the ring and turn the icosahedron (lifting it slightly
+// takes its weight off the floor and reduces friction; this is optional).
+// The groove is exactly step_angle wider than the tooth, so the rotation
+// stops after exactly one step, at both ends. The arrow on the lip shows
+// the direction and the angle of the step; the pointer on the disk points
+// at the tail of the arrow before the rotation and at its head after it.
+// The model is printed at mid-travel (turn = step_angle / 2), so that the
+// tooth touches neither end of the groove during the print.
+//
+// Orientation: the axis points up (towards the arrowhead). The rotation is
+// counterclockwise seen from above (right-hand rule), as the arrow on the
+// ring shows. The label gives the permutation of the five octahedra induced
+// by this rotation, as a product of disjoint cycles; each cycle is the list
+// of the colors in it, in parentheses. A cycle (a b c) means that the
+// rotation takes octahedron a to the position of b, b to c, and c to a.
+// Read the label from its front (the side of the colored dots).
+
+/* [This version] */
+axis_dir = [0, 1, (1 + sqrt(5)) / 2];  // in icosahedron coordinates
+step_angle = 72;                       // basic rotation angle (degrees)
+// permutation of the rotation by +step_angle, as disjoint cycles of
+// object indices (0..4 = colors[0..4]); fixed points omitted
+cycles = [[0, 1, 2, 3, 4]];
+
+/* [Display] */
+part = "assembly";   // [assembly, stand, ring]   assembly = the print
+turn = 36;           // the stand turned by this angle (0..step_angle); print at step_angle / 2
+lift = 0;            // preview the stand lifted by this height (0..clr)
+
+/* [Size] */
+scale_mm = 30;        // icosahedron edge length = 2 * scale_mm
+ico_strut = 1.2;      // strut radius of the icosahedron (mm)
+wall_t = 2;           // wall thickness of the hollow octahedra (mm)
+hole_d = 4;           // diameter of the two escape holes (mm)
+hole_off = 7;         // distance of the escape holes from the axis (mm)
+rod_r = 2.5;          // radius of the axis rod (mm)
+$fn = 24;
+
+colors = ["red", "gold", "limegreen", "deepskyblue", "magenta"];
+stand_color = "white";
+ring_color = "dimgray";
+rod_color = "black";
+
+// ---- mechanical dimensions (mm) ----
+clr = 0.7;            // print-in-place clearance (Shapeways full-color MJF: >= 0.6)
+disk_r = 45; disk_h = 8;                 // disk of the stand, on the floor
+groove_depth = 4;                        // radial depth of the groove in the rim of the disk
+tooth_h = 4;                             // height of the stop tooth (from the floor)
+groove_h = tooth_h + clr;                // height of the groove (open at the bottom)
+tooth_a = 10;                            // angular width of the stop tooth (degrees)
+tooth_at = 90;                           // angle of the stop tooth (at the back)
+// groove, in stand coordinates: the stand can turn from 0 to step_angle
+groove_a0 = tooth_at - tooth_a / 2 - step_angle;
+groove_a1 = tooth_at + tooth_a / 2;
+tooth_in_r = disk_r - groove_depth + clr;
+ring_wall = 4.3;
+ring_in_r = disk_r + clr;
+ring_out_r = ring_in_r + ring_wall;
+lip_h = 3;
+z_lip = disk_h + clr;                    // bottom of the lip
+ring_h = z_lip + lip_h;
+flange_r = 32;                           // radius of the neck at the disk
+neck_h = 29;          // height of the neck from the disk to the lower exit point
+neck_top_r = 8;       // radius of the neck at the lower exit point = radius of the ball there
+a0 = -90 - step_angle / 2;               // tail of the arrow (arrow centered at the front)
+ptr_over = 6;        // how far the pointer reaches over the lip
+ptr_h = 3;           // height of the pointer
+ptr_w = 8;           // width of the base of the pointer
+arrow_w = 2.5; arrow_head_len = 7; arrow_head_w = 6;
+label_gap = 12;       // from the upper exit point of the axis to the label
+label_h = 18; label_t = 4; dot_r = 4.5; paren_size = 13;
+
+phi = (1 + sqrt(5)) / 2;
+
+function d(a, b) = norm(a - b);
+function close(x, y) = abs(x - y) < 1e-6;
+function edges_at(P, L) = [
+    for (i = [0 : len(P) - 2], j = [i + 1 : len(P) - 1])
+        if (close(d(P[i], P[j]), L)) [i, j]
+];
+
+// ---- icosahedron (edge length 2) ----
+ico_v = [
+    for (s1 = [-1, 1], s2 = [-1, 1]) each [
+        [0, s1, s2 * phi],
+        [s1, s2 * phi, 0],
+        [s2 * phi, 0, s1]
+    ]
+];
+ico_edges = edges_at(ico_v, 2);
+
+// ---- octahedra: octahedron k = octahedron 0 rotated by 72*k about axis5 ----
+axis5 = [0, 1, phi];
+// midpoints of three mutually perpendicular pairs of opposite edges;
+// e.g. the edge (0,1,phi)-(0,-1,phi) has midpoint (0,0,phi)
+oct_v = [for (s = [-1, 1]) each [[s * phi, 0, 0], [0, s * phi, 0], [0, 0, s * phi]]];
+oct_edges = edges_at(oct_v, phi * sqrt(2));
+
+// ---- the chosen axis ----
+u = axis_dir / norm(axis_dir);
+h_exit = max([for (v = ico_v) v * u]);      // where the axis leaves the icosahedron
+top_anchors = [for (v = ico_v) if (close(v * u, h_exit)) v];
+bot_anchors = [for (v = ico_v) if (close(v * u, -h_exit)) v];
+
+// ---- heights along the axis (z = 0 is the floor) ----
+z_neck = disk_h;                       // bottom of the neck
+z_bot = z_neck + neck_h;               // lower exit point of the axis
+zc = z_bot + h_exit * scale_mm;        // center of the icosahedron
+z_top = zc + h_exit * scale_mm;        // upper exit point
+z_label = z_top + label_gap;
+
+// ---- helpers ----
+module strut(a, b, r) {
+    hull() {
+        translate(a) sphere(r);
+        translate(b) sphere(r);
+    }
+}
+
+// rotate the icosahedron coordinates so that u points along +z
+module align() {
+    w = cross(u, [0, 0, 1]);
+    if (norm(w) < 1e-9) children();
+    else rotate(a = acos(u.z), v = w) children();
+}
+
+module arc_band(r1, r2, a_start, a_end, h) {   // annular sector, angles in degrees
+    n = max(2, ceil(abs(a_end - a_start) / 3));
+    linear_extrude(h)
+        polygon(concat(
+            [for (i = [0 : n]) let (a = a_start + (a_end - a_start) * i / n) r2 * [cos(a), sin(a)]],
+            [for (i = [n : -1 : 0]) let (a = a_start + (a_end - a_start) * i / n) r1 * [cos(a), sin(a)]]
+        ));
+}
+
+// ---- label: "(" dots ")" for each cycle, on the front face (-y) ----
+pw = 0.45 * paren_size;     // horizontal room for one parenthesis
+gap = 2;
+function cycle_w(cy) = 2 * pw + len(cy) * 2 * dot_r + (len(cy) + 1) * gap;
+function sum(v, i = 0) = i >= len(v) ? 0 : v[i] + sum(v, i + 1);
+cycle_ws = [for (cy = cycles) cycle_w(cy)];
+label_w = sum(cycle_ws) + 3 * (len(cycles) - 1) + 8;
+
+module label() {
+    x0 = -label_w / 2 + 4;
+    color("white") translate([-label_w / 2, -label_t / 2, z_label])
+        cube([label_w, label_t, label_h]);
+    for (ci = [0 : len(cycles) - 1]) {
+        cy = cycles[ci];
+        xs = x0 + sum([for (j = [0 : ci]) j < ci ? cycle_ws[j] + 3 : 0]);
+        translate([0, -label_t / 2, z_label + label_h / 2]) rotate([90, 0, 0]) {
+            color("black") {
+                translate([xs + pw / 2, 0]) linear_extrude(1)
+                    text("(", size = paren_size, halign = "center", valign = "center");
+                translate([xs + cycle_ws[ci] - pw / 2, 0]) linear_extrude(1)
+                    text(")", size = paren_size, halign = "center", valign = "center");
+            }
+            for (j = [0 : len(cy) - 1])
+                color(colors[cy[j]])
+                    translate([xs + pw + gap + dot_r + j * (2 * dot_r + gap), 0])
+                        cylinder(r = dot_r, h = 1);
+        }
+    }
+}
+
+module frame() {   // icosahedron coordinates (mm)
+    for (e = ico_edges)
+        strut(scale_mm * ico_v[e[0]], scale_mm * ico_v[e[1]], ico_strut);
+    // struts from the axis exits to the nearest vertices (none for a vertex axis)
+    for (a = top_anchors) strut(scale_mm * h_exit * u, scale_mm * a, ico_strut);
+    for (a = bot_anchors) strut(-scale_mm * h_exit * u, scale_mm * a, ico_strut);
+}
+
+// solid regular octahedron with the vertices scale_mm * oct_v
+oct_faces = [for (sx = [1, -1], sy = [1, -1], sz = [1, -1])
+    let (ix = sx > 0 ? 0 : 3, iy = sy > 0 ? 1 : 4, iz = sz > 0 ? 2 : 5)
+        sx * sy * sz > 0 ? [ix, iz, iy] : [ix, iy, iz]];
+module oct_solid(f = 1) { polyhedron(scale_mm * f * oct_v, oct_faces); }
+
+// the five octahedra shrunk by wall_t (all faces are at the inradius)
+oct_inr = scale_mm * phi / sqrt(3);
+module cavity() {
+    for (k = [0 : 4]) rotate(a = 72 * k, v = axis5) oct_solid(1 - wall_t / oct_inr);
+}
+
+// two escape holes, parallel to the axis, from the cavity down to the outside
+hole_p = cross(u, [1, 0, 0]) / norm(cross(u, [1, 0, 0]));
+module escape_holes() {
+    for (s = [-1, 1])
+        strut(s * hole_off * hole_p - 20 * u, s * hole_off * hole_p - 48 * u, hole_d / 2);
+}
+
+module octahedra() {
+    for (k = [0 : 4])
+        color(colors[k]) difference() {
+            rotate(a = 72 * k, v = axis5) oct_solid();
+            cavity();
+            escape_holes();
+        }
+}
+
+// smooth body of revolution from the disk (radius flange_r, horizontal
+// tangent) to radius neck_top_r (vertical tangent) at the lower exit point,
+// where it continues smoothly into a ball of that radius around the lower
+// vertex; the profile is a quarter ellipse
+neck_n = 96;
+neck_pts = concat(
+    [[0, 0]],
+    [for (i = [0 : neck_n]) let (t = 90 * i / neck_n)
+        [flange_r - (flange_r - neck_top_r) * sin(t), (neck_h + 0.01) * (1 - cos(t))]],
+    // upper half of the ball (the lower half is inside the neck)
+    [for (i = [1 : neck_n]) let (t = 90 * i / neck_n)
+        [neck_top_r * cos(t), neck_h + 0.01 + neck_top_r * sin(t)]]
+);
+module neck() { rotate_extrude($fn = 96) polygon(neck_pts); }
+
+// profile (r, z) of the disk and the neck, z = 0 the floor
+module body_profile() {
+    square([disk_r, disk_h]);
+    translate([0, z_neck - 0.01]) polygon(neck_pts);
+}
+// radius of the inner edge of the lip at height z (the neck offset by clr)
+function lip_edge_r(z) = max([for (q = neck_pts) let (dz = q[1] + z_neck - z)
+    if (abs(dz) < clr) q[0] + sqrt(clr * clr - dz * dz)]);
+lip_top_r = lip_edge_r(ring_h);
+ptr_tip_r = lip_top_r + ptr_over;
+arrow_r = ptr_tip_r + 1.5 + arrow_head_w / 2;
+
+// cone, stem, retaining disc, turntable with the neck, stop pin and pointer
+// ---- part 1: the stand ----
+// disk with the stop groove (open at the bottom, radial end faces), the
+// neck, and on the neck, just above the lip, the pointer at angle a0
+module stand_base() {
+    color(stand_color) {
+        difference() {
+            cylinder(r = disk_r, h = disk_h, $fn = 96);
+            translate([0, 0, -1])
+                arc_band(disk_r - groove_depth, disk_r + 1, groove_a0, groove_a1, groove_h + 1);
+        }
+        translate([0, 0, z_neck - 0.01]) neck();
+    }
+    // pointer: on the neck, clr above the lip, reaching ptr_over over it,
+    // pointing at the tail of the arrow
+    color("black") rotate(a0) translate([0, 0, ring_h + clr])
+        linear_extrude(ptr_h)
+            polygon([[lip_top_r - 9, -ptr_w / 2], [ptr_tip_r, 0], [lip_top_r - 9, ptr_w / 2]]);
+}
+
+module stand() {
+    stand_base();
+    color(stand_color) translate([0, 0, zc]) align() frame();
+    // the axis: rod through the model up to the label, then the arrowhead
+    color(rod_color) {
+        translate([0, 0, z_bot - 1]) cylinder(r = rod_r, h = z_label - z_bot + 1.01);
+        translate([0, 0, z_label + label_h - 0.01]) cylinder(r = 3, h = 5);
+        translate([0, 0, z_label + label_h + 5]) cylinder(r1 = 9, r2 = 0, h = 15);
+    }
+    translate([0, 0, zc]) align() octahedra();
+    label();
+}
+
+// ---- part 2: the ring ----
+module ring() {
+    color(ring_color) {
+        // the ring and its lip: everything within clr of the disk and the
+        // neck is removed, so the lip follows the neck at the distance clr
+        rotate_extrude($fn = 96) difference() {
+            square([ring_out_r, ring_h]);
+            offset(r = clr, $fn = 48) body_profile();
+        }
+        // stop tooth (radial side faces), in the groove of the disk
+        arc_band(tooth_in_r, ring_in_r + 0.5, tooth_at - tooth_a / 2, tooth_at + tooth_a / 2, tooth_h);
+    }
+    // curved arrow on the lip, from angle a0 to a0 + step_angle (counterclockwise)
+    head_a = arrow_head_len / arrow_r * 180 / PI;
+    color("black") translate([0, 0, ring_h - 0.01]) rotate(a0) {
+        arc_band(arrow_r - arrow_w / 2, arrow_r + arrow_w / 2, 0, step_angle - head_a, 1);
+        linear_extrude(1)
+            polygon([
+                (arrow_r - arrow_head_w / 2) * [cos(step_angle - head_a), sin(step_angle - head_a)],
+                arrow_r * [cos(step_angle), sin(step_angle)],
+                (arrow_r + arrow_head_w / 2) * [cos(step_angle - head_a), sin(step_angle - head_a)]
+            ]);
+    }
+    // the angle, on the outer wall of the ring below the middle of the arrow
+    color("black") rotate(a0 + step_angle / 2)
+        translate([ring_out_r - 0.01, 0, ring_h / 2]) rotate([90, 0, 90])
+            linear_extrude(1)
+                text(str(step_angle, "°"), size = 6, halign = "center", valign = "center");
+}
+
+// ---- assembly (= the print: both parts as printed, stand on the floor) ----
+if (part == "assembly") {
+    ring();
+    translate([0, 0, max(0, min(clr, lift))]) rotate(max(0, min(step_angle, turn))) stand();
+}
+if (part == "stand") stand();
+if (part == "ring") ring();
+
+// sanity checks
+assert(len(ico_edges) == 30, "icosahedron: 30 edges");
+assert(len(oct_edges) == 12, "octahedron: 12 edges");
+assert(len(top_anchors) >= 1 && len(bot_anchors) >= 1, "axis anchors");
+assert(abs(round(360 / step_angle) * step_angle - 360) < 1e-6, "step_angle must divide 360");
+assert(groove_a1 - groove_a0 < 360 - 20, "the groove must leave the disk in one piece");
+assert(groove_h + clr < disk_h - 2, "the groove must stay below the top of the disk");
+assert(lip_top_r < disk_r - groove_depth, "the lip must cover the rim of the disk");
+assert(arrow_r + arrow_head_w / 2 < ring_out_r - 1, "the arrow must fit on the lip");
