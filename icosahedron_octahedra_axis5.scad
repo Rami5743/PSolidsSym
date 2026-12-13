@@ -53,8 +53,11 @@ lift = 0;            // preview the stand lifted by this height (0..clr)
 
 /* [Size] */
 scale_mm = 30;        // icosahedron edge length = 2 * scale_mm
-ico_strut = 1.2;      // strut radius of the icosahedron (mm)
-obj_strut = 0.9;      // strut radius of the octahedra (mm)
+// Thicknesses: Shapeways Nylon 12 Full Color (MJF, Natural finish) minimums + 5%:
+// supported wire 1.0, supported wall 0.8, unsupported wall 1.0, clearance 0.6,
+// escape holes 2.0 (several)
+ico_strut = 1.05 / 2; // strut radius of the icosahedron (mm): supported wire
+obj_strut = 1.05 / 2; // strut radius of the octahedra (mm): supported wire
 rod_r = 2.5;          // radius of the axis rod (mm)
 $fn = 24;
 
@@ -64,13 +67,13 @@ ring_color = "dimgray";
 rod_color = "black";
 
 // ---- mechanical dimensions (mm) ----
-clr = 0.7;            // print-in-place clearance (Shapeways full-color MJF: >= 0.6)
+clr = 0.63;           // print-in-place clearance (Shapeways full-color MJF: >= 0.6)
 // the ring is a thin-walled cylinder without a floor (wall ring_wall, top
 // lip_h, total height ring_top_h); the part of the stand hidden by it is a
 // cylinder of the same shape, with the clearance clr between them
 ring_top_h = 13;
-ring_wall = 2;
-lip_h = 2;
+ring_wall = 1.05;     // unsupported wall
+lip_h = 1.05;         // unsupported wall
 disk_r = 45;                             // the cylinder of the stand, on the floor
 disk_h = ring_top_h - lip_h - clr;
 groove_depth = 4;                        // radial depth of the groove in the rim of the disk
@@ -102,9 +105,9 @@ angle_text_size = 7;  // the angle, on the top of the ring below the arrow
 bold_font = "Liberation Sans:style=Bold";
 // hollow base: the disk and the lower part of the neck are a shell of
 // thickness base_t, open at the bottom, with radial ribs inside
-base_t = 2.5;         // wall thickness of the hollow base
+base_t = 0.84;        // wall thickness of the hollow base: supported wall
 base_solid_r = 12;    // the neck is solid where its radius is below this
-n_ribs = 6; rib_t = 2;
+n_ribs = 6; rib_t = 0.84;
 
 phi = (1 + sqrt(5)) / 2;
 
