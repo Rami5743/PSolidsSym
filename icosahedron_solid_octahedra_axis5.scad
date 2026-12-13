@@ -108,7 +108,7 @@ arrow_w = 2.5; arrow_head_len = 7; arrow_head_w = 6;
 label_gap = 12;       // from the upper exit point of the axis to the label (or to the arrowhead)
 label_h = 18; label_t = 4; dot_r = 4.5; paren_size = 13;
 top_label = false;    // an extra permutation label under the arrowhead (the permutation is on the ring)
-ring_label_scale = 0.8;   // size of the permutation on the front of the ring, relative to the top label
+ring_label_scale = 0.6;   // size of the permutation on the front of the ring, relative to the top label
 angle_text_size = 7;  // the angle, on the top of the ring below the arrow
 bold_font = "Liberation Sans:style=Bold";
 // hollow base: the disk and the lower part of the neck are a shell of
