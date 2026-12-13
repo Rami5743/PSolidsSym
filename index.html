@@ -83,7 +83,7 @@
 על הטבעת שבבסיס מופיעה התמורה של הסיבוב הבסיסי, כמכפלה של מחזורים זרים של צבעים.
 מחזור <bdo dir="ltr" class="perm">(<span class="dot" style="background:gold"></span><span class="dot" style="background:limegreen"></span><span class="dot" style="background:magenta"></span>)</bdo>
 פירושו שהסיבוב מעביר את התמניון הצהוב למקומו של הירוק, את הירוק למקומו של הסגול, ואת הסגול למקומו של הצהוב.
-תמניונים שנשארים במקומם אינם מופיעים.
+תמניון שנשאר במקומו מופיע כמחזור באורך 1, כלומר נקודה צבעונית אחת בסוגריים.
 </p>
 
 <h2>צפייה בתלת־ממד</h2>
@@ -134,8 +134,8 @@ const dot = c => `<span class="dot" style="background:${c}"></span>`;
 const perm = cycles => '<bdo dir="ltr" class="perm">' + cycles.map(cy => '(' + cy.map(i => dot(C[i])).join('') + ')').join('') + '</bdo>';
 const AXES = {
   axis5: { step: 72,  cycles: [[0, 1, 2, 3, 4]], text: 'ציר דרך שני קודקודים נגדיים. סיבוב בסיסי של 72°, והתמורה: ' },
-  axis3: { step: 120, cycles: [[1, 4, 2]],       text: 'ציר דרך מרכזי שתי פאות נגדיות. סיבוב בסיסי של 120°, והתמורה: ' },
-  axis2: { step: 180, cycles: [[1, 2], [3, 4]],  text: 'ציר דרך אמצעי שתי צלעות נגדיות. סיבוב בסיסי של 180°, והתמורה: ' },
+  axis3: { step: 120, cycles: [[1, 4, 2], [0], [3]], text: 'ציר דרך מרכזי שתי פאות נגדיות. סיבוב בסיסי של 120°, והתמורה: ' },
+  axis2: { step: 180, cycles: [[1, 2], [3, 4], [0]], text: 'ציר דרך אמצעי שתי צלעות נגדיות. סיבוב בסיסי של 180°, והתמורה: ' },
 };
 
 const box = document.getElementById('viewer');

@@ -52,8 +52,8 @@
 axis_dir = [1, 1, 1];  // in icosahedron coordinates
 step_angle = 120;                       // basic rotation angle (degrees)
 // permutation of the rotation by +step_angle, as disjoint cycles of
-// object indices (0..4 = colors[0..4]); fixed points omitted
-cycles = [[1, 4, 2]];
+// object indices (0..4 = colors[0..4]); fixed points as cycles of length 1
+cycles = [[1, 4, 2], [0], [3]];
 // the neck ends in a ball around the point at this distance (in units of
 // scale_mm) below the center on the axis: the lower tip of the compound of octahedra, where three of its faces meet the axis
 // (the neck passes through the lower face of the icosahedron)
