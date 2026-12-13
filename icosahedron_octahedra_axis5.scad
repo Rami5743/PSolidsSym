@@ -7,14 +7,22 @@
 // the 5-fold axis through (0, 1, phi); it has the same color in all files
 // of this series.
 //
-// Stationary part (dark): the base, holding a 608 ball bearing
-// (8 x 22 x 7 mm), with an arc slot and a curved arrow marked with the
-// basic rotation angle.
-// Rotating part (rotor): axle stub in the bearing, turntable with a smooth neck,
+// The whole model is ONE print: the base and the rotor are printed together,
+// already interlocked, with clearance gaps between them (print-in-place).
+//
+// Stationary part (dark): the base, with a conical cup, a closed cavity
+// under it (with powder escape holes in its floor), an arc slot, and a
+// curved arrow marked with the basic rotation angle.
+// Rotating part (rotor): a cone sitting in the cup, a stem through the
+// throat of the cup ending in a retaining disc inside the cavity (so the
+// rotor cannot be pulled out), the turntable with a smooth neck, the
 // icosahedron with the octahedra, the axis rod (black) through the whole
 // model, and on top of it the permutation label and the arrowhead.
 // (The axis rod has to rotate with the model: octahedron edges cross the
 // axis, and they are fused to the rod.)
+// Plain bearing: after printing, the rotor drops by its weight until its
+// cone rests on the cup (a drop of clr / sin(45 deg)); the cone contact
+// centers the rotor. All gaps are at least clr in the printed position.
 // A pin under the turntable runs in the arc slot of the base, so the rotor
 // turns by exactly the basic angle, from one end of the slot to the other.
 //
@@ -34,9 +42,10 @@ step_angle = 72;                       // basic rotation angle (degrees)
 cycles = [[0, 1, 2, 3, 4]];
 
 /* [Display] */
-part = "assembly";   // [assembly, base, rotor]
-turn = 0;            // preview the rotor turned by this angle (0..step_angle)
-show_bearing = true;
+part = "assembly";   // [assembly, base, rotor]   assembly = the print
+turn = step_angle / 2;   // rotor position (0..step_angle); printed in the middle,
+                         // so that the pin touches neither end of the slot
+seated = false;      // preview the rotor dropped onto the cup (after printing)
 
 /* [Size] */
 scale_mm = 30;        // icosahedron edge length = 2 * scale_mm
@@ -51,12 +60,23 @@ frame_color = "white";
 rod_color = "black";
 
 // ---- mechanical dimensions (mm) ----
-brg_id = 8; brg_od = 22; brg_w = 7;   // 608 bearing
-inner_race_r = 6;     // outer radius of the inner race shoulder
-base_r = 55; base_h = 12;
+clr = 0.7;            // print-in-place clearance (Shapeways full-color MJF: >= 0.6)
+base_r = 55; base_h = 16;
+cone_r0 = 7; cone_r1 = 14; cone_h = 7;   // conical cup, 45 degree half angle
+drop = clr * sqrt(2);                    // vertical gap of the cones as printed
+floor_t = 2;          // floor of the cavity
+disc_r = 11; disc_t = 2.5;               // retaining disc
+gap_low = drop + 0.4; // under the disc: more than the drop
+cav_h = gap_low + disc_t + clr;
+z_cav_top = floor_t + cav_h;
+stem_r = cone_r0 - clr;                  // stem through the throat
+// powder escape holes in the cavity floor, just outside the disc
+esc_d = 4; esc_n = 4; esc_path_r = disc_r + 0.5 + esc_d / 2;
+cav_r = esc_path_r + esc_d / 2 + 0.5;    // cavity around the disc
+flange_gap = drop + clr + 0.3;           // under the flange, as printed
 flange_r = 32; flange_h = 4;
 neck_h = 29;          // height of the neck from the flange to the lower exit point
-pin_r = 2.5; pin_path_r = 24; slot_depth = 4; slot_clr = 0.5;
+pin_r = 2.5; pin_path_r = 24; slot_depth = 4; slot_clr = clr;
 a0 = -90 - step_angle / 2;   // start angle of the travel (arrow centered at the front)
 slot_clr_a = slot_clr / pin_path_r * 180 / PI;   // clearance as an angle on the pin path
 arrow_r = 41; arrow_w = 3; arrow_head_len = 9; arrow_head_w = 8;
@@ -96,7 +116,7 @@ top_anchors = [for (v = ico_v) if (close(v * u, h_exit)) v];
 bot_anchors = [for (v = ico_v) if (close(v * u, -h_exit)) v];
 
 // ---- heights along the axis (z) ----
-z_flange = base_h + 1;                 // bottom of the turntable
+z_flange = base_h + flange_gap;        // bottom of the turntable (as printed)
 z_neck = z_flange + flange_h;          // bottom of the neck
 z_bot = z_neck + neck_h;               // lower exit point of the axis
 zc = z_bot + h_exit * scale_mm;        // center of the icosahedron
@@ -133,8 +153,8 @@ module arc_slot(r, a_start, a_end, w, h) {      // slot of width w along an arc,
         a = a_start + (a_end - a_start) * i / n;
         b = a_start + (a_end - a_start) * (i + 1) / n;
         hull() {
-            translate(r * [cos(a), sin(a), 0]) cylinder(r = w / 2, h = h);
-            translate(r * [cos(b), sin(b), 0]) cylinder(r = w / 2, h = h);
+            translate(r * [cos(a), sin(a), 0]) cylinder(r = w / 2, h = h, $fn = 48);
+            translate(r * [cos(b), sin(b), 0]) cylinder(r = w / 2, h = h, $fn = 48);
         }
     }
 }
@@ -199,18 +219,24 @@ module neck() {
         ));
 }
 
-// axle stub, turntable with the neck, stop pin and pointer
+// cone, stem, retaining disc, turntable with the neck, stop pin and pointer
 module turntable() {
     color(frame_color) {
-        // axle stub in the bearing, shoulder on the inner race
-        translate([0, 0, base_h - brg_w + 0.5]) cylinder(r = brg_id / 2, h = brg_w);
-        translate([0, 0, base_h]) cylinder(r = inner_race_r, h = 1.01);
+        // retaining disc in the cavity, stem through the throat
+        translate([0, 0, floor_t + gap_low]) cylinder(r = disc_r, h = disc_t, $fn = 96);
+        translate([0, 0, floor_t + gap_low + disc_t - 0.01])
+            cylinder(r = stem_r, h = base_h - cone_h + drop - (floor_t + gap_low + disc_t) + 0.02, $fn = 96);
+        // cone resting in the cup (printed drop higher), collar up to the flange
+        translate([0, 0, base_h - cone_h + drop])
+            cylinder(r1 = cone_r0, r2 = cone_r1, h = cone_h, $fn = 96);
+        translate([0, 0, base_h + drop - 0.01])
+            cylinder(r = cone_r1, h = z_flange - base_h - drop + 0.02, $fn = 96);
         // turntable: flange and neck
         translate([0, 0, z_flange]) cylinder(r = flange_r, h = flange_h, $fn = 96);
         translate([0, 0, z_neck - 0.01]) neck();
         // pin running in the arc slot of the base (at angle a0 when turn = 0)
-        rotate(a0) translate([pin_path_r, 0, base_h - slot_depth + 0.5])
-            cylinder(r = pin_r, h = z_flange - (base_h - slot_depth + 0.5) + 0.01);
+        rotate(a0) translate([pin_path_r, 0, base_h - slot_depth + drop + clr])
+            cylinder(r = pin_r, h = z_flange - (base_h - slot_depth + drop + clr) + 0.01, $fn = 48);
         // pointer at angle a0, pointing at the tail of the base arrow
         rotate(a0) translate([0, 0, z_flange])
             linear_extrude(flange_h)
@@ -235,9 +261,16 @@ module rotor() {
 module base() {
     color(stand_color) difference() {
         cylinder(r = base_r, h = base_h, $fn = 120);
-        // bearing pocket (press fit on the outer race) with relief under the inner race
-        translate([0, 0, base_h - brg_w]) cylinder(r = brg_od / 2, h = brg_w + 1);
-        translate([0, 0, base_h - brg_w - 1]) cylinder(r = inner_race_r + 1, h = 2);
+        // conical cup, throat, cavity for the retaining disc
+        translate([0, 0, base_h - cone_h])
+            cylinder(r1 = cone_r0, r2 = cone_r1, h = cone_h, $fn = 96);
+        translate([0, 0, base_h - 0.01]) cylinder(r = cone_r1, h = 1, $fn = 96);
+        translate([0, 0, z_cav_top - 0.01]) cylinder(r = cone_r0, h = base_h - cone_h - z_cav_top + 0.02, $fn = 96);
+        translate([0, 0, floor_t]) cylinder(r = cav_r, h = cav_h, $fn = 96);
+        // powder escape holes from the cavity through the bottom
+        for (i = [0 : esc_n - 1])
+            rotate(360 * i / esc_n) translate([esc_path_r, 0, -1])
+                cylinder(d = esc_d, h = floor_t + 2);
         // arc slot: the pin center travels from angle a0 to angle a0 + step_angle;
         // the slot ends are pulled in by the clearance, so the travel is exact
         translate([0, 0, base_h - slot_depth])
@@ -261,19 +294,10 @@ module base() {
     }
 }
 
-module bearing608() {
-    color("silver") translate([0, 0, base_h - brg_w]) {
-        difference() { cylinder(r = 11, h = 7); translate([0, 0, -1]) cylinder(r = 9.3, h = 9); }
-        difference() { cylinder(r = 6.2, h = 7); translate([0, 0, -1]) cylinder(r = 4, h = 9); }
-        for (i = [0 : 7]) rotate(45 * i) translate([7.75, 0, 3.5]) sphere(1.9);
-    }
-}
-
 // ---- assembly ----
 if (part == "assembly") {
     base();
-    if (show_bearing) bearing608();
-    rotate(max(0, min(step_angle, turn))) rotor();
+    translate([0, 0, seated ? -drop : 0]) rotate(max(0, min(step_angle, turn))) rotor();
 }
 if (part == "base") base();
 if (part == "rotor") rotor();
@@ -282,3 +306,5 @@ if (part == "rotor") rotor();
 assert(len(ico_edges) == 30, "icosahedron: 30 edges");
 assert(len(oct_edges) == 12, "octahedron: 12 edges");
 assert(len(top_anchors) >= 1 && len(bot_anchors) >= 1, "axis anchors");
+assert(z_cav_top < base_h - cone_h - 1.5, "ledge above the cavity too thin");
+assert(cav_r < pin_path_r - pin_r - slot_clr - 1, "cavity reaches the slot");
