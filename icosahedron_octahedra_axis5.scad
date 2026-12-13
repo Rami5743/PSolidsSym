@@ -76,6 +76,7 @@ cav_r = esc_path_r + esc_d / 2 + 0.5;    // cavity around the disc
 flange_gap = drop + clr + 0.3;           // under the flange, as printed
 flange_r = 32; flange_h = 4;
 neck_h = 29;          // height of the neck from the flange to the lower exit point
+neck_top_r = 8;       // radius of the neck at the lower exit point = radius of the ball there
 pin_r = 2.5; pin_path_r = 24; slot_depth = 4; slot_clr = clr;
 a0 = -90 - step_angle / 2;   // start angle of the travel (arrow centered at the front)
 slot_clr_a = slot_clr / pin_path_r * 180 / PI;   // clearance as an angle on the pin path
@@ -206,16 +207,19 @@ module octahedra() {
 }
 
 // smooth body of revolution from the flange (radius flange_r, horizontal
-// tangent) to the axis rod (radius rod_r, vertical tangent) at the lower
-// exit point: its profile is a quarter ellipse
+// tangent) to radius neck_top_r (vertical tangent) at the lower exit point,
+// where it continues smoothly into a ball of that radius around the lower
+// vertex; the profile is a quarter ellipse
 module neck() {
     n = 48;
     rotate_extrude($fn = 96)
         polygon(concat(
             [[0, 0]],
             [for (i = [0 : n]) let (t = 90 * i / n)
-                [flange_r - (flange_r - rod_r) * sin(t), (neck_h + 0.01) * (1 - cos(t))]],
-            [[0, neck_h + 0.01]]
+                [flange_r - (flange_r - neck_top_r) * sin(t), (neck_h + 0.01) * (1 - cos(t))]],
+            // upper half of the ball (the lower half is inside the neck)
+            [for (i = [1 : n]) let (t = 90 * i / n)
+                [neck_top_r * cos(t), neck_h + 0.01 + neck_top_r * sin(t)]]
         ));
 }
 
