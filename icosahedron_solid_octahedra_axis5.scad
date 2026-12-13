@@ -64,10 +64,10 @@ lift = 0;            // preview the stand lifted by this height (0..clr)
 scale_mm = 30;        // icosahedron edge length = 2 * scale_mm
 // Thicknesses: Shapeways Nylon 12 Full Color (MJF, Natural finish) minimums + 5%:
 // supported wire 1.0, supported wall 0.8, unsupported wall 1.0, clearance 0.6,
-// escape holes 2.0 (several)
-ico_strut = 1.05 / 2; // strut radius of the icosahedron (mm): supported wire
+// escape holes 2.0 (several) / 4.0 (single)
+ico_strut = 1.8 / 2;  // strut radius of the icosahedron (mm); thicker than the minimum, for strength
 wall_t = 0.84;        // wall thickness of the hollow octahedra (mm): supported wall
-hole_d = 2.1;         // diameter of the two escape holes (mm)
+hole_d = 4.2;         // diameter of the two escape holes (mm): the single-hole minimum 4.0 + 5%
 hole_off = 7;         // distance of the escape holes from the axis (mm)
 rod_r = 2.5;          // radius of the axis rod (mm)
 $fn = 24;
