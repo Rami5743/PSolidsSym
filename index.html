@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>העשרימון וחמשת התמניונים: חבורת הסיבובים כחבורת התמורות הזוגיות</title>
+<title>חבורות הסיבובים של העשרימון ושל הקובייה</title>
 <link rel="icon" href="web/icon.svg" type="image/svg+xml">
 <link rel="icon" href="web/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="web/apple-touch-icon.png">
@@ -20,6 +20,7 @@
   .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
   .tabs button { font: inherit; padding: 6px 14px; border: 1px solid var(--line); background: #fff;
                  border-radius: 18px; cursor: pointer; }
+  .tabs .grp { min-width: 5.5em; align-self: center; font-weight: 600; }
   .tabs button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
   #viewer { position: relative; width: 100%; height: min(72vh, 640px); background: #fff;
             border: 1px solid var(--line); border-radius: 10px; overflow: hidden; touch-action: none; }
@@ -37,6 +38,7 @@
   th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: center; }
   th { background: #f2f2f4; font-weight: 600; }
   a { color: var(--accent); }
+  nav.home { font-size: 0.95rem; margin-bottom: 0.3em; }
 </style>
 <script type="importmap">
 { "imports": { "three": "./web/three/build/three.module.js",
@@ -45,9 +47,10 @@
 </head>
 <body>
 <main>
-<h1>העשרימון וחמשת התמניונים</h1>
+<nav class="home"><a href="https://rami5743.github.io/">לדף הבית</a></nav>
+<h1>חבורות הסיבובים של העשרימון ושל הקובייה</h1>
 
-<h2>מה רואים בדגמים</h2>
+<h2>העשרימון וחמשת התמניונים</h2>
 <p>
 לעשרימון המשוכלל יש 30 צלעות. את 30 אמצעי הצלעות אפשר לחלק לחמש קבוצות של שש נקודות,
 כך שכל קבוצה היא קבוצת הקודקודים של תמניון משוכלל. כך מתקבלים חמישה תמניונים משוכללים החסומים
@@ -81,19 +84,56 @@
 <span class="m">A<sub>5</sub></span> לפי מבנה המחזורים: הזהות, 24 מחזורים באורך 5, 20 מחזורים באורך 3,
 ו־15 מכפלות של שני חילופים זרים.
 </p>
+<h2>הקובייה וארבעת האלכסונים</h2>
 <p>
-כל דגם מראה ציר אחד מכל סוג. החץ שעל הציר קובע את כיוונו, והסיבוב הבסיסי הוא נגד כיוון השעון במבט מראש החץ.
-על הטבעת שבבסיס מופיעה התמורה של הסיבוב הבסיסי, כמכפלה של מחזורים זרים של צבעים.
-מחזור <bdo dir="ltr" class="perm">(<span class="dot" style="background:gold"></span><span class="dot" style="background:limegreen"></span><span class="dot" style="background:magenta"></span>)</bdo>
-פירושו שהסיבוב מעביר את התמניון הצהוב למקומו של הירוק, את הירוק למקומו של הסגול, ואת הסגול למקומו של הצהוב.
-תמניון שנשאר במקומו מופיע כמחזור באורך 1, כלומר נקודה צבעונית אחת בסוגריים.
+לקובייה ארבעה אלכסונים ראשיים: כל אחד מהם מחבר שני קודקודים נגדיים, וכולם עוברים במרכז הקובייה.
+בדגמים כל אלכסון צבוע בצבע משלו:
+<span class="dot" style="background:red"></span>אדום,
+<span class="dot" style="background:gold"></span>צהוב,
+<span class="dot" style="background:limegreen"></span>ירוק ו
+<span class="dot" style="background:deepskyblue"></span>תכלת.
+</p>
+<p>
+<b>חבורת הסיבובים של הקובייה</b> היא חבורת הסיבובים של המרחב שמעבירים את הקובייה לעצמה. יש בה 24 איברים.
+כל סיבוב כזה מעביר את ארבעת האלכסונים זה לזה, ולכן קובע תמורה של ארבעת הצבעים.
+רק סיבוב הזהות משאיר את כל ארבעת האלכסונים במקומם, ולכן התמורות האלה מזהות את חבורת הסיבובים עם
+תת־חבורה בת 24 איברים של <span class="m">S<sub>4</sub></span>. ל־<span class="m">S<sub>4</sub></span> יש בדיוק 24 איברים,
+ולכן חבורת הסיבובים של הקובייה איזומורפית ל־<span class="m">S<sub>4</sub></span> כולה.
+בניגוד לעשרימון, כאן מתקבלות גם תמורות אי־זוגיות.
+</p>
+<table>
+  <tr><th>הציר עובר דרך</th><th>מספר הצירים</th><th>הסיבוב הבסיסי</th><th>סיבובים שאינם הזהות</th><th>התמורה</th></tr>
+  <tr><td rowspan="2">מרכזי שתי פאות נגדיות</td><td rowspan="2">3</td><td rowspan="2">90°</td><td>3 · 2 = 6 (סיבוב ב־90° או ב־270°)</td><td>מחזור באורך 4</td></tr>
+  <tr><td>3 · 1 = 3 (סיבוב ב־180°)</td><td>מכפלה של שני חילופים</td></tr>
+  <tr><td>שני קודקודים נגדיים (לאורך אלכסון)</td><td>4</td><td>120°</td><td>4 · 2 = 8</td><td>מחזור באורך 3; האלכסון שעל הציר נשאר במקומו</td></tr>
+  <tr><td>אמצעי שתי צלעות נגדיות</td><td>6</td><td>180°</td><td>6 · 1 = 6</td><td>חילוף; שני אלכסונים נשארים במקומם</td></tr>
+</table>
+<p>
+יחד עם הזהות: <span class="m">1 + 6 + 3 + 8 + 6 = 24</span>. זו בדיוק החלוקה של
+<span class="m">S<sub>4</sub></span> לפי מבנה המחזורים: הזהות, 6 מחזורים באורך 4, 3 מכפלות של שני חילופים זרים,
+8 מחזורים באורך 3 ו־6 חילופים.
 </p>
 
 <h2>צפייה בתלת־ממד</h2>
+<p>
+כל דגם מראה ציר סיבוב אחד. החץ שעל הציר קובע את כיוונו, והסיבוב הבסיסי הוא נגד כיוון השעון במבט מראש החץ.
+על הטבעת שבבסיס מופיעה התמורה של הסיבוב הבסיסי, כמכפלה של מחזורים זרים של צבעים.
+מחזור <bdo dir="ltr" class="perm">(<span class="dot" style="background:gold"></span><span class="dot" style="background:limegreen"></span><span class="dot" style="background:magenta"></span>)</bdo>
+פירושו שהסיבוב מעביר את הגוף הצהוב למקומו של הירוק, את הירוק למקומו של הסגול, ואת הסגול למקומו של הצהוב.
+גוף שנשאר במקומו מופיע כמחזור באורך 1, כלומר נקודה צבעונית אחת בסוגריים.
+</p>
+
 <div class="tabs" id="tabs">
+  <span class="grp">עשרימון:</span>
   <button data-k="axis5" class="on">ציר מסדר 5</button>
   <button data-k="axis3">ציר מסדר 3</button>
   <button data-k="axis2">ציר מסדר 2</button>
+</div>
+<div class="tabs" id="tabs2">
+  <span class="grp">קובייה:</span>
+  <button data-k="cube_axis4">ציר מסדר 4</button>
+  <button data-k="cube_axis3">ציר מסדר 3</button>
+  <button data-k="cube_axis2">ציר מסדר 2</button>
 </div>
 <p class="info" id="axisinfo"></p>
 <div id="viewer"><div id="loading">טוען…</div></div>
@@ -102,24 +142,36 @@
   <input id="turn" type="range" min="0" max="72" step="0.5" value="0">
   <span class="val" id="turnval">0°</span>
 </div>
-<p class="info">גרירת הסמן מסובבת את העשרימון סביב הציר, מהמצב ההתחלתי ועד הסיבוב הבסיסי.
+<p class="info">גרירת הסמן מסובבת את הגוף סביב הציר, מהמצב ההתחלתי ועד הסיבוב הבסיסי.
 גרירה בתוך החלון מסובבת את נקודת המבט, וגלגלת העכבר (או צביטה) מקרבת ומרחיקה.</p>
 
 <h2>קבצים להורדה</h2>
 <table>
-  <tr><th>ציר</th><th>מקור (OpenSCAD)</th><th>STL צבעוני</th><th>VRML צבעוני</th></tr>
-  <tr><td>מסדר 5</td>
+  <tr><th>דגם</th><th>מקור (OpenSCAD)</th><th>STL צבעוני</th><th>VRML צבעוני</th></tr>
+  <tr><td>עשרימון, ציר מסדר 5</td>
       <td><a href="icosahedron_solid_octahedra_axis5.scad" download>scad</a></td>
       <td><a href="models/icosahedron_solid_octahedra_axis5.stl" download>stl</a></td>
       <td><a href="models/icosahedron_solid_octahedra_axis5.wrl" download>wrl</a></td></tr>
-  <tr><td>מסדר 3</td>
+  <tr><td>עשרימון, ציר מסדר 3</td>
       <td><a href="icosahedron_solid_octahedra_axis3.scad" download>scad</a></td>
       <td><a href="models/icosahedron_solid_octahedra_axis3.stl" download>stl</a></td>
       <td><a href="models/icosahedron_solid_octahedra_axis3.wrl" download>wrl</a></td></tr>
-  <tr><td>מסדר 2</td>
+  <tr><td>עשרימון, ציר מסדר 2</td>
       <td><a href="icosahedron_solid_octahedra_axis2.scad" download>scad</a></td>
       <td><a href="models/icosahedron_solid_octahedra_axis2.stl" download>stl</a></td>
       <td><a href="models/icosahedron_solid_octahedra_axis2.wrl" download>wrl</a></td></tr>
+  <tr><td>קובייה, ציר מסדר 4</td>
+      <td><a href="cube_diagonals_axis4.scad" download>scad</a></td>
+      <td><a href="models/cube_diagonals_axis4.stl" download>stl</a></td>
+      <td><a href="models/cube_diagonals_axis4.wrl" download>wrl</a></td></tr>
+  <tr><td>קובייה, ציר מסדר 3</td>
+      <td><a href="cube_diagonals_axis3.scad" download>scad</a></td>
+      <td><a href="models/cube_diagonals_axis3.stl" download>stl</a></td>
+      <td><a href="models/cube_diagonals_axis3.wrl" download>wrl</a></td></tr>
+  <tr><td>קובייה, ציר מסדר 2</td>
+      <td><a href="cube_diagonals_axis2.scad" download>scad</a></td>
+      <td><a href="models/cube_diagonals_axis2.stl" download>stl</a></td>
+      <td><a href="models/cube_diagonals_axis2.wrl" download>wrl</a></td></tr>
 </table>
 <p class="info">המידות במילימטרים. בקובצי ה־STL הצבע שמור לכל משולש בנפרד, בפורמט של Materialise Magics
 (כותרת COLOR=). קובצי ה־VRML שומרים צבע לכל פאה.</p>
@@ -136,9 +188,12 @@ const C = Object.keys(COLORS);
 const dot = c => `<span class="dot" style="background:${c}"></span>`;
 const perm = cycles => '<bdo dir="ltr" class="perm">' + cycles.map(cy => '(' + cy.map(i => dot(C[i])).join('') + ')').join('') + '</bdo>';
 const AXES = {
-  axis5: { step: 72,  cycles: [[0, 1, 2, 3, 4]], text: 'ציר דרך שני קודקודים נגדיים. סיבוב בסיסי של 72°, והתמורה: ' },
-  axis3: { step: 120, cycles: [[1, 4, 2], [0], [3]], text: 'ציר דרך מרכזי שתי פאות נגדיות. סיבוב בסיסי של 120°, והתמורה: ' },
-  axis2: { step: 180, cycles: [[1, 2], [3, 4], [0]], text: 'ציר דרך אמצעי שתי צלעות נגדיות. סיבוב בסיסי של 180°, והתמורה: ' },
+  axis5: { step: 72,  cycles: [[0, 1, 2, 3, 4]], text: 'ציר דרך שני קודקודים נגדיים של העשרימון. סיבוב בסיסי של 72°, והתמורה: ' },
+  axis3: { step: 120, cycles: [[1, 4, 2], [0], [3]], text: 'ציר דרך מרכזי שתי פאות נגדיות של העשרימון. סיבוב בסיסי של 120°, והתמורה: ' },
+  axis2: { step: 180, cycles: [[1, 2], [3, 4], [0]], text: 'ציר דרך אמצעי שתי צלעות נגדיות של העשרימון. סיבוב בסיסי של 180°, והתמורה: ' },
+  cube_axis4: { step: 90,  cycles: [[0, 1, 2, 3]],      text: 'ציר דרך מרכזי שתי פאות נגדיות של הקובייה. סיבוב בסיסי של 90°, והתמורה: ' },
+  cube_axis3: { step: 120, cycles: [[1, 3, 2], [0]],   text: 'ציר דרך שני קודקודים נגדיים של הקובייה, לאורך האלכסון האדום. סיבוב בסיסי של 120°, והתמורה: ' },
+  cube_axis2: { step: 180, cycles: [[0, 3], [1], [2]], text: 'ציר דרך אמצעי שתי צלעות נגדיות של הקובייה. סיבוב בסיסי של 180°, והתמורה: ' },
 };
 
 const box = document.getElementById('viewer');
@@ -180,7 +235,7 @@ function build(gltf) {
 }
 
 function show(k) {
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
   const a = AXES[k];
   document.getElementById('axisinfo').innerHTML = a.text + perm(a.cycles);
   const slider = document.getElementById('turn');
@@ -211,7 +266,7 @@ function setTurn(deg) {
   if (stand) stand.rotation.y = THREE.MathUtils.degToRad(deg);
 }
 document.getElementById('turn').addEventListener('input', e => setTurn(+e.target.value));
-document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.k)));
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.k)));
 
 camera.position.set(0, 170, 340);
 controls.target.set(0, 88, 0);
