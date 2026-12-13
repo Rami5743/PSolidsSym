@@ -75,7 +75,7 @@ tooth_in_r = disk_r - groove_depth + clr;
 ring_wall = 4.3;
 ring_in_r = disk_r + clr;
 ring_out_r = ring_in_r + ring_wall;
-lip_h = 3;
+lip_h = 5;
 z_lip = disk_h + clr;                    // bottom of the lip
 ring_h = z_lip + lip_h;
 flange_r = 32;                           // radius of the neck at the disk
@@ -88,6 +88,15 @@ ptr_w = 8;           // width of the base of the pointer
 arrow_w = 2.5; arrow_head_len = 7; arrow_head_w = 6;
 label_gap = 12;       // from the upper exit point of the axis to the label
 label_h = 18; label_t = 4; dot_r = 4.5; paren_size = 13;
+top_label = true;     // the permutation label under the arrowhead (it is also on the ring)
+ring_label_scale = 0.8;   // size of the permutation on the front of the ring, relative to the top label
+angle_text_size = 7;  // the angle, on the top of the ring below the arrow
+bold_font = "Liberation Sans:style=Bold";
+// hollow base: the disk and the lower part of the neck are a shell of
+// thickness base_t, open at the bottom, with radial ribs inside
+base_t = 2.5;         // wall thickness of the hollow base
+base_solid_r = 12;    // the neck is solid where its radius is below this
+n_ribs = 6; rib_t = 2;
 
 phi = (1 + sqrt(5)) / 2;
 
@@ -217,6 +226,25 @@ module body_profile() {
     square([disk_r, disk_h]);
     translate([0, z_neck - 0.01]) polygon(neck_pts);
 }
+// the hollow of the base: the body offset inwards by base_t, open at the
+// bottom, inside the rim (which holds the stop groove), below the height
+// where the neck radius is base_solid_r; minus the radial ribs
+z_cav_top = z_neck + neck_h * (1 - cos(asin((flange_r - base_solid_r) / (flange_r - neck_top_r))));
+module base_cavity() {
+    difference() {
+        rotate_extrude($fn = 96) intersection() {
+            offset(delta = -base_t) union() {
+                body_profile();
+                mirror([1, 0]) body_profile();
+                translate([-disk_r, -10]) square([2 * disk_r, 10.01]);
+            }
+            translate([0, -1]) square([disk_r - groove_depth - base_t, z_cav_top + 1]);
+        }
+        for (k = [0 : n_ribs - 1]) rotate(k * 360 / n_ribs + 180 / n_ribs)
+            translate([0, -rib_t / 2, -2]) cube([disk_r, rib_t, z_cav_top + 4]);
+    }
+}
+
 // radius of the inner edge of the lip at height z (the neck offset by clr)
 function lip_edge_r(z) = max([for (q = neck_pts) let (dz = q[1] + z_neck - z)
     if (abs(dz) < clr) q[0] + sqrt(clr * clr - dz * dz)]);
@@ -229,13 +257,14 @@ arrow_r = ptr_tip_r + 1.5 + arrow_head_w / 2;
 // disk with the stop groove (open at the bottom, radial end faces), the
 // neck, and on the neck, just above the lip, the pointer at angle a0
 module stand_base() {
-    color(stand_color) {
-        difference() {
+    color(stand_color) difference() {
+        union() {
             cylinder(r = disk_r, h = disk_h, $fn = 96);
-            translate([0, 0, -1])
-                arc_band(disk_r - groove_depth, disk_r + 1, groove_a0, groove_a1, groove_h + 1);
+            translate([0, 0, z_neck - 0.01]) neck();
         }
-        translate([0, 0, z_neck - 0.01]) neck();
+        translate([0, 0, -1])
+            arc_band(disk_r - groove_depth, disk_r + 1, groove_a0, groove_a1, groove_h + 1);
+        base_cavity();
     }
     // pointer: on the neck, clr above the lip, reaching ptr_over over it,
     // pointing at the tail of the arrow
@@ -250,11 +279,11 @@ module stand() {
     // the axis: rod through the model up to the label, then the arrowhead
     color(rod_color) {
         translate([0, 0, z_bot - 1]) cylinder(r = rod_r, h = z_label - z_bot + 1.01);
-        translate([0, 0, z_label + label_h - 0.01]) cylinder(r = 3, h = 5);
+        translate([0, 0, z_label + label_h - 0.01]) cylinder(r = 3, h = 5.5);   // overlaps the cone
         translate([0, 0, z_label + label_h + 5]) cylinder(r1 = 9, r2 = 0, h = 15);
     }
     translate([0, 0, zc]) align() octahedra();
-    label();
+    if (top_label) label();
 }
 
 // ---- part 2: the ring ----
@@ -280,11 +309,37 @@ module ring() {
                 (arrow_r + arrow_head_w / 2) * [cos(step_angle - head_a), sin(step_angle - head_a)]
             ]);
     }
-    // the angle, on the outer wall of the ring below the middle of the arrow
+    // the angle, on the top of the ring below (outside) the middle of the arrow
     color("black") rotate(a0 + step_angle / 2)
-        translate([ring_out_r - 0.01, 0, ring_h / 2]) rotate([90, 0, 90])
-            linear_extrude(1)
-                text(str(step_angle, "°"), size = 6, halign = "center", valign = "center");
+        translate([arrow_r + arrow_w / 2 + 1.5 + angle_text_size / 2, 0, ring_h - 0.01])
+            rotate(90) linear_extrude(1)
+                text(str(step_angle, "°"), size = angle_text_size, font = bold_font,
+                     halign = "center", valign = "center");
+    ring_label();
+}
+
+// the permutation on the front of the outer wall of the ring, centered
+// below the arrow, in the same layout as the top label
+module on_wall(x) {   // x = arc length from the front, to the right as seen from outside
+    rotate(a0 + step_angle / 2 + x / ring_out_r * 180 / PI)
+        translate([ring_out_r - 0.6, 0, ring_h / 2]) rotate([90, 0, 90]) children();   // sunk 0.6 into the curved wall
+}
+module ring_label() {
+    sc = ring_label_scale;
+    w = label_w - 8;
+    for (ci = [0 : len(cycles) - 1]) {
+        cy = cycles[ci];
+        xs = sum([for (j = [0 : ci]) j < ci ? cycle_ws[j] + 3 : 0]) - w / 2;
+        color("black") {
+            on_wall(sc * (xs + pw / 2)) linear_extrude(1.6)
+                text("(", size = sc * paren_size, halign = "center", valign = "center");
+            on_wall(sc * (xs + cycle_ws[ci] - pw / 2)) linear_extrude(1.6)
+                text(")", size = sc * paren_size, halign = "center", valign = "center");
+        }
+        for (j = [0 : len(cy) - 1])
+            color(colors[cy[j]]) on_wall(sc * (xs + pw + gap + dot_r + j * (2 * dot_r + gap)))
+                cylinder(r = sc * dot_r, h = 1.6);
+    }
 }
 
 // ---- assembly (= the print: both parts as printed, stand on the floor) ----
