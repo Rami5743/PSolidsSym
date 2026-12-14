@@ -147,6 +147,14 @@ module strut(a, b, r) {
     }
 }
 
+// a plain cylinder from a to b (no end caps): struts that meet at a point get one
+// joint ball there instead of several coinciding end balls
+module bar(a, b, r) {
+    d = b - a; L = norm(d);
+    translate(a) rotate([0, acos(d[2] / L), atan2(d[1], d[0])]) cylinder(r = r, h = L);
+}
+joint_f = 1.25;   // joint ball radius / strut radius
+
 // rotate the cube coordinates so that u points along +z
 module align() {
     w = cross(u, [0, 0, 1]);
@@ -196,9 +204,12 @@ module label() {
 
 module frame() {   // cube coordinates (mm)
     for (e = cube_edges)
-        strut(scale_mm * cube_v[e[0]], scale_mm * cube_v[e[1]], edge_r);
-    if (face_anchors)
-        for (v = bot_face) strut(-scale_mm * h_exit * u, scale_mm * v, edge_r);
+        bar(scale_mm * cube_v[e[0]], scale_mm * cube_v[e[1]], edge_r);
+    for (v = cube_v) translate(scale_mm * v) sphere(joint_f * edge_r);
+    if (face_anchors) {
+        for (v = bot_face) bar(-scale_mm * h_exit * u, scale_mm * v, edge_r);
+        translate(-scale_mm * h_exit * u) sphere(joint_f * edge_r);
+    }
 }
 
 // the diagonals, cut off flush with the faces of the cube at the vertices
