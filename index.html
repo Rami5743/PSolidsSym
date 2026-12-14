@@ -83,6 +83,12 @@
                  border-radius: 18px; cursor: pointer; }
   .tabs .grp { min-width: 5.5em; align-self: center; font-weight: 600; }
   .tabs button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .versions { display: flex; justify-content: left; gap: 0; margin: 10px 0 8px; }
+  .versions button { font: inherit; padding: 5px 14px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
+  .versions button:first-child { border-start-start-radius: 6px; border-end-start-radius: 6px; }
+  .versions button:last-child { border-start-end-radius: 6px; border-end-end-radius: 6px; border-inline-start: none; }
+  .versions button.on { background: var(--accent); color: #fff; }
+  body.v-simple .only-axis, body.v-axis .only-simple, body.v-simple #cubetabs { display: none; }
   #viewer { position: relative; width: 100%; height: min(72vh, 640px); background: #fff;
             border: 1px solid var(--line); border-radius: 10px; overflow: hidden; touch-action: none; }
   #viewer canvas { display: block; width: 100%; height: 100%; }
@@ -100,6 +106,7 @@
   table { border-collapse: collapse; width: 100%; margin: 0; background: #fff; }
   th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: center; }
   th { background: #f2f2f4; font-weight: 600; }
+  th.sub { background: #e8eef8; text-align: start; }
   a { color: var(--accent); }
   .topbar { display: flex; justify-content: flex-end; margin-bottom: 0.4em; }
 
@@ -133,7 +140,7 @@
                "three/addons/": "./web/three/addons/" } }
 </script>
 </head>
-<body>
+<body class="v-simple">
 <main>
 <header class="topbar"><nav class="lang-switch" aria-label="שפה · Language">
   <a href="?lang=he" data-set-lang="he" hreflang="he" lang="he" dir="rtl">
@@ -280,20 +287,33 @@ partition of <span class="m" translate="no">S<sub>4</sub></span> by cycle type: 
 
 <h2><span data-l="he">צפייה בתלת־ממד</span><span data-l="en" lang="en-US">3D view</span></h2>
 <p data-l="he">
-כל דגם מראה ציר סיבוב אחד. החץ שעל הציר קובע את כיוונו, והסיבוב הבסיסי הוא נגד כיוון השעון במבט מראש החץ.
-על הטבעת שבבסיס מופיעה התמורה של הסיבוב הבסיסי, כמכפלה של מחזורים זרים של צבעים.
+כל דגם מראה ציר סיבוב אחד, אנכי, והסיבוב הבסיסי סביבו הוא נגד כיוון השעון במבט מלמעלה.
+על הבסיס מופיעה התמורה של הסיבוב הבסיסי, כמכפלה של מחזורים זרים של צבעים.
 מחזור <bdo dir="ltr" class="perm">(<span class="dot" style="background:gold"></span><span class="dot" style="background:limegreen"></span><span class="dot" style="background:magenta"></span>)</bdo>
 פירושו שהסיבוב מעביר את הגוף הצהוב למקומו של הירוק, את הירוק למקומו של הסגול, ואת הסגול למקומו של הצהוב.
 גוף שנשאר במקומו מופיע כמחזור באורך 1, כלומר נקודה צבעונית אחת בסוגריים.
 </p>
+<p data-l="he">
+יש שתי גרסאות. בגרסה הפשוטה העשרימון מונח בשקע שבראש מעמד, כשהציר אנכי, והתמורה מופיעה על חזית המעמד.
+העשרימון נכנס לשקע גם כשציר אחר מאותו סוג אנכי, ואז הסיבוב הוא סיבוב אחר באותה מחלקת צמידות, עם תמורה אחרת מאותו מבנה מחזורים;
+התמורה שעל המעמד שייכת לציר שמוצג כאן.
+בגרסה עם ציר, הציר עובר לאורך כל הדגם ומסתיים בחץ, והתמורה מופיעה על הטבעת שבבסיס.
+</p>
 <p data-l="en" lang="en-US">
-Each model shows one rotation axis. The arrow on the axis gives its direction, and the basic rotation is
-counterclockwise as seen from the tip of the arrow. The ring at the base shows the permutation of the basic
-rotation as a product of disjoint cycles of colors. A cycle
+Each model shows one rotation axis, vertical, and the basic rotation about it is counterclockwise as seen
+from above. The base shows the permutation of the basic rotation as a product of disjoint cycles of colors. A cycle
 <bdo dir="ltr" class="perm">(<span class="dot" style="background:gold"></span><span class="dot" style="background:limegreen"></span><span class="dot" style="background:magenta"></span>)</bdo>
 means that the rotation takes the yellow body to the position of the green one, the green to the position of
 the purple one, and the purple to the position of the yellow one. A body that stays in place appears as a
 cycle of length 1, that is, a single colored dot in parentheses.
+</p>
+<p data-l="en" lang="en-US">
+There are two versions. In the simple version the icosahedron sits in a socket on top of a stand, with the
+axis vertical, and the permutation is on the front of the stand. The icosahedron also fits the socket with
+another axis of the same kind vertical; the rotation is then a different one in the same conjugacy class,
+with a different permutation of the same cycle type. The permutation on the stand belongs to the axis shown here.
+In the version with an axis, the axis runs through the whole model and ends in an arrow, and the permutation
+is on the ring at the base.
 </p>
 <div class="tabs">
   <span class="grp"><span data-l="he">עשרימון:</span><span data-l="en" lang="en-US">Icosahedron:</span></span>
@@ -301,23 +321,27 @@ cycle of length 1, that is, a single colored dot in parentheses.
   <button data-k="axis3"><span data-l="he">ציר מסדר 3</span><span data-l="en" lang="en-US">Axis of order 3</span></button>
   <button data-k="axis2"><span data-l="he">ציר מסדר 2</span><span data-l="en" lang="en-US">Axis of order 2</span></button>
 </div>
-<div class="tabs">
+<div class="tabs" id="cubetabs">
   <span class="grp"><span data-l="he">קובייה:</span><span data-l="en" lang="en-US">Cube:</span></span>
   <button data-k="cube_axis4"><span data-l="he">ציר מסדר 4</span><span data-l="en" lang="en-US">Axis of order 4</span></button>
   <button data-k="cube_axis3"><span data-l="he">ציר מסדר 3</span><span data-l="en" lang="en-US">Axis of order 3</span></button>
   <button data-k="cube_axis2"><span data-l="he">ציר מסדר 2</span><span data-l="en" lang="en-US">Axis of order 2</span></button>
 </div>
 <p class="info" id="axisinfo"></p>
+<div class="versions">
+  <button data-v="simple" class="on"><span data-l="he">גרסה פשוטה</span><span data-l="en" lang="en-US">Simple version</span></button>
+  <button data-v="axis"><span data-l="he">גרסה עם ציר</span><span data-l="en" lang="en-US">Version with an axis</span></button>
+</div>
 <div id="viewer"><div id="loading"><span data-l="he">טוען…</span><span data-l="en" lang="en-US">Loading…</span></div></div>
 <div class="control">
   <span><span data-l="he">סיבוב:</span><span data-l="en" lang="en-US">Rotation:</span></span>
   <input id="turn" type="range" min="0" max="72" step="0.5" value="0">
   <span class="val" id="turnval">0°</span>
 </div>
-<p class="info" data-l="he">גרירת הסמן מסובבת את הגוף סביב הציר, מהמצב ההתחלתי ועד הסיבוב הבסיסי.
+<p class="info" data-l="he"><span class="only-simple">גרירת הסמן מרימה את הגוף מעל המעמד, מסובבת אותו סביב הציר בסיבוב הבסיסי ומורידה אותו בחזרה לשקע.</span><span class="only-axis">גרירת הסמן מסובבת את הגוף סביב הציר, מהמצב ההתחלתי ועד הסיבוב הבסיסי.</span>
 גרירה בתוך החלון מסובבת את נקודת המבט, וגלגלת העכבר (או צביטה) מקרבת ומרחיקה.</p>
-<p class="info" data-l="en" lang="en-US">Dragging the slider turns the body about the axis, from the starting position
-to the basic rotation. Dragging inside the window turns the view, and the mouse wheel (or a pinch) zooms in and out.</p>
+<p class="info" data-l="en" lang="en-US"><span class="only-simple">Dragging the slider lifts the body above the stand, turns it about the axis by the basic rotation, and lowers it back into the socket.</span><span class="only-axis">Dragging the slider turns the body about the axis, from the starting position
+to the basic rotation.</span> Dragging inside the window turns the view, and the mouse wheel (or a pinch) zooms in and out.</p>
 
 <h2><span data-l="he">קבצים להורדה</span><span data-l="en" lang="en-US">Downloads</span></h2>
 <div class="tablewrap"><table>
@@ -327,6 +351,32 @@ to the basic rotation. Dragging inside the window turns the view, and the mouse 
       <th><span data-l="he"><span translate="no">VRML</span> צבעוני</span><span data-l="en" lang="en-US">Colored VRML</span></th>
       <th><span data-l="he"><span translate="no">3MF</span> צבעוני</span><span data-l="en" lang="en-US">Colored 3MF</span></th>
       <th><span data-l="he"><span translate="no">VRML</span> עם טקסטורה</span><span data-l="en" lang="en-US">VRML with texture</span></th></tr>
+  <tr><th colspan="6" class="sub"><span data-l="he">גרסה פשוטה: העשרימון ושלושה מעמדים</span><span data-l="en" lang="en-US">Simple version: the icosahedron and three stands</span></th></tr>
+  <tr><td><span data-l="he">העשרימון והתמניונים</span><span data-l="en" lang="en-US">The icosahedron and the octahedra</span></td>
+      <td><a href="icosahedron_solid_octahedra.scad" download translate="no">scad</a></td>
+      <td><a href="models/icosahedron_solid_octahedra.stl" download translate="no">stl</a></td>
+      <td><a href="models/icosahedron_solid_octahedra.wrl" download translate="no">wrl</a></td>
+      <td><a href="models/icosahedron_solid_octahedra.3mf" download translate="no">3mf</a></td>
+      <td><a href="models/icosahedron_solid_octahedra_texture.zip" download translate="no">zip</a></td></tr>
+  <tr><td><span data-l="he">מעמד לציר מסדר 5</span><span data-l="en" lang="en-US">Stand for the axis of order 5</span></td>
+      <td><a href="icosahedron_stand_axis5.scad" download translate="no">scad</a></td>
+      <td><a href="models/icosahedron_stand_axis5.stl" download translate="no">stl</a></td>
+      <td><a href="models/icosahedron_stand_axis5.wrl" download translate="no">wrl</a></td>
+      <td><a href="models/icosahedron_stand_axis5.3mf" download translate="no">3mf</a></td>
+      <td><a href="models/icosahedron_stand_axis5_texture.zip" download translate="no">zip</a></td></tr>
+  <tr><td><span data-l="he">מעמד לציר מסדר 3</span><span data-l="en" lang="en-US">Stand for the axis of order 3</span></td>
+      <td><a href="icosahedron_stand_axis3.scad" download translate="no">scad</a></td>
+      <td><a href="models/icosahedron_stand_axis3.stl" download translate="no">stl</a></td>
+      <td><a href="models/icosahedron_stand_axis3.wrl" download translate="no">wrl</a></td>
+      <td><a href="models/icosahedron_stand_axis3.3mf" download translate="no">3mf</a></td>
+      <td><a href="models/icosahedron_stand_axis3_texture.zip" download translate="no">zip</a></td></tr>
+  <tr><td><span data-l="he">מעמד לציר מסדר 2</span><span data-l="en" lang="en-US">Stand for the axis of order 2</span></td>
+      <td><a href="icosahedron_stand_axis2.scad" download translate="no">scad</a></td>
+      <td><a href="models/icosahedron_stand_axis2.stl" download translate="no">stl</a></td>
+      <td><a href="models/icosahedron_stand_axis2.wrl" download translate="no">wrl</a></td>
+      <td><a href="models/icosahedron_stand_axis2.3mf" download translate="no">3mf</a></td>
+      <td><a href="models/icosahedron_stand_axis2_texture.zip" download translate="no">zip</a></td></tr>
+  <tr><th colspan="6" class="sub"><span data-l="he">גרסה עם ציר</span><span data-l="en" lang="en-US">Version with an axis</span></th></tr>
   <tr><td><span data-l="he">עשרימון, ציר מסדר 5</span><span data-l="en" lang="en-US">Icosahedron, axis of order 5</span></td>
       <td><a href="icosahedron_solid_octahedra_axis5.scad" download translate="no">scad</a></td>
       <td><a href="models/icosahedron_solid_octahedra_axis5.stl" download translate="no">stl</a></td>
@@ -409,7 +459,8 @@ controls.enableDamping = true;
 
 const loader = new GLTFLoader();
 const cache = {};
-let current = null, stand = null;
+let current = null, stand = null, version = 'simple', axisKey = 'axis5';
+const LIFT = 22;   // mm: the body is lifted this high above the stand in the simple version
 
 function resize() {
   const w = box.clientWidth, h = box.clientHeight;
@@ -427,25 +478,31 @@ function build(gltf) {
     const g = toCreasedNormals(o.geometry, Math.PI / 6);
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(col), roughness: 0.55, metalness: 0 }));
     m.applyMatrix4(o.matrixWorld);
-    (part === 'stand' ? st : rg).add(m);
+    (part === 'stand' || part === 'body' ? st : rg).add(m);
   }
   return { root, stand: st };
 }
 
 function show(k) {
+  if (version === 'simple' && !(k in SIMPLE)) k = 'axis5';
+  axisKey = k;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  document.querySelectorAll('.versions button').forEach(b => b.classList.toggle('on', b.dataset.v === version));
+  document.body.className = 'v-' + version;
   const a = AXES[k];
   document.getElementById('axisinfo').innerHTML = both(a.text, a.en) + perm(a.cycles);
   const slider = document.getElementById('turn');
-  slider.max = a.step; slider.value = 0; setTurn(0);
+  slider.max = version === 'simple' ? 1000 : a.step; slider.step = version === 'simple' ? 1 : 0.5;
+  slider.value = 0; setTurn(0);
+  const file = version === 'simple' ? 'simple_' + k : k;
   const done = obj => {
     if (current) scene.remove(current.root);
     current = obj; stand = obj.stand; scene.add(obj.root); setTurn(0); fit(obj.root);
     document.getElementById('loading').style.display = 'none';
   };
-  if (cache[k]) { done(cache[k]); return; }
+  if (cache[file]) { done(cache[file]); return; }
   document.getElementById('loading').style.display = 'flex';
-  loader.load(`web/${k}.glb`, gltf => { cache[k] = build(gltf); done(cache[k]); },
+  loader.load(`web/${file}.glb`, gltf => { if (axisKey !== k) return; cache[file] = build(gltf); done(cache[file]); },
               undefined, e => { document.getElementById('loading').innerHTML = both('שגיאה בטעינת הדגם', 'Error loading the model'); console.error(e); });
 }
 
@@ -459,12 +516,24 @@ function fit(obj) {   // frame the whole model, seen from the front and slightly
   controls.update();
 }
 
-function setTurn(deg) {
-  document.getElementById('turnval').textContent = (+deg).toFixed(deg % 1 ? 1 : 0) + '°';
-  if (stand) stand.rotation.y = THREE.MathUtils.degToRad(deg);
+// the slider: in the version with an axis, the angle; in the simple version, the progress of
+// lifting (first quarter), turning (middle half) and lowering (last quarter), in thousandths
+const ease = x => x * x * (3 - 2 * x);
+function setTurn(v) {
+  const step = AXES[axisKey].step;
+  let deg = +v, lift = 0;
+  if (version === 'simple') {
+    const p = v / 1000;
+    lift = LIFT * (p < 0.25 ? ease(p / 0.25) : p > 0.75 ? ease((1 - p) / 0.25) : 1);
+    deg = step * (p <= 0.25 ? 0 : p >= 0.75 ? 1 : ease((p - 0.25) / 0.5));
+  }
+  document.getElementById('turnval').textContent = (Math.round(deg * 10) / 10) + '°';
+  if (stand) { stand.rotation.y = THREE.MathUtils.degToRad(deg); stand.position.y = lift; }
 }
 document.getElementById('turn').addEventListener('input', e => setTurn(+e.target.value));
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.k)));
+document.querySelectorAll('.versions button').forEach(b => b.addEventListener('click', () => { version = b.dataset.v; show(axisKey); }));
+const SIMPLE = { axis5: 1, axis3: 1, axis2: 1 };
 
 camera.position.set(0, 170, 340);
 controls.target.set(0, 88, 0);

@@ -13,11 +13,15 @@
 // Octahedron k is octahedron 0 rotated by 72*k degrees about the 5-fold
 // axis through (0, 1, phi); it has the same color in all files of this series.
 //
-// Orientation: the 5-fold axis through (0, 1, phi) points up (+z), so the
-// model is shown standing on a vertex, with the escape holes at the bottom.
+// Orientation: by default the 5-fold axis through (0, 1, phi) points up (+z),
+// so the model is shown standing on a vertex, with the escape holes at the
+// bottom (up_axis chooses another axis; the stands use this).
 
 /* [Export] */
 only_color = "";     // for a colored export: only the parts of this color ("" = all)
+// the axis that points up (+z), in icosahedron coordinates, and the height of the center
+up_axis = [0, 1, (1 + sqrt(5)) / 2];
+center_z = 0;
 
 /* [Size] */
 scale_mm = 30;        // icosahedron edge length = 2 * scale_mm
@@ -81,10 +85,12 @@ module bar(a, b, r) {
 }
 joint_f = 1.25;   // joint ball radius / strut radius
 
-// rotate the icosahedron coordinates so that axis5 points along +z
+// rotate the icosahedron coordinates so that up_axis points along +z
 module align() {
-    u = axis5 / norm(axis5);
-    rotate(a = acos(u.z), v = cross(u, [0, 0, 1])) children();
+    u = up_axis / norm(up_axis);
+    w = cross(u, [0, 0, 1]);
+    if (norm(w) < 1e-9) children();
+    else rotate(a = acos(u.z), v = w) children();
 }
 
 module frame() {   // icosahedron coordinates (mm)
@@ -120,10 +126,11 @@ module octahedra() {
 }
 
 // ---- the model ----
-align() {
+module solid_model() {   // icosahedron coordinates (mm), centered at the origin
     paint(frame_color) frame();
     octahedra();
 }
+translate([0, 0, center_z]) align() solid_model();
 
 // sanity checks
 assert(len(ico_edges) == 30, "icosahedron: 30 edges");
