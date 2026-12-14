@@ -16,7 +16,8 @@
 // icosahedron with any other axis of the same kind vertical, and for such
 // an axis the permutation is a different one of the same cycle type.
 //
-// The stand is hollow and open at the bottom (walls of thickness wall).
+// The stand is hollow and open at the bottom (walls of thickness wall), with
+// a thicker bead along the bottom rim of the cylinder.
 
 /* [This version] */
 axis_dir = [0, 0, 1];  // in icosahedron coordinates
@@ -35,7 +36,9 @@ clr = 0.3;            // clearance between the icosahedron and the socket
 stand_r = 48;         // radius of the cylinder
 stand_h = 30;         // height of the cylinder
 socket_depth = 15;    // depth of the socket, below the top of the cylinder
-wall = 1;             // wall thickness of the hollow stand (Shapeways full-color minimums: supported 0.8, unsupported 1.0)
+wall = 0.9;           // wall thickness of the hollow stand (Shapeways full-color minimum: supported 0.8)
+bead_w = 2;           // the bead along the bottom rim: total wall thickness there
+bead_h = 3;           // height of the bead (it then narrows to wall at 45 degrees)
 label_scale = 0.75;   // size of the permutation on the front
 // resolution: facets of at most $fa degrees or $fs mm (lower both for a faster preview)
 $fa = 1;
@@ -89,7 +92,10 @@ module body() {
         translate([0, 0, zc]) align() hull_balls(R_sock);
         // the hollow: open at the bottom, walls of thickness wall
         difference() {
-            translate([0, 0, -1]) cylinder(r = stand_r - wall, h = stand_h - wall + 1);
+            rotate_extrude() polygon([
+                [0, -1], [stand_r - bead_w, -1], [stand_r - bead_w, bead_h],
+                [stand_r - wall, bead_h + bead_w - wall],
+                [stand_r - wall, stand_h - wall], [0, stand_h - wall]]);
             translate([0, 0, zc]) align() hull_balls(R_sock + wall);
         }
     }
