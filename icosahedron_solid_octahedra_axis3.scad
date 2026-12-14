@@ -177,6 +177,14 @@ module strut(a, b, r) {
     }
 }
 
+// a plain cylinder from a to b (no end caps): struts that meet at a point get one
+// joint ball there instead of several coinciding end balls
+module bar(a, b, r) {
+    d = b - a; L = norm(d);
+    translate(a) rotate([0, acos(d[2] / L), atan2(d[1], d[0])]) cylinder(r = r, h = L);
+}
+joint_f = 1.25;   // joint ball radius / strut radius
+
 // rotate the icosahedron coordinates so that u points along +z
 module align() {
     w = cross(u, [0, 0, 1]);
@@ -225,7 +233,8 @@ module label() {
 
 module frame() {   // icosahedron coordinates (mm)
     for (e = ico_edges)
-        strut(scale_mm * ico_v[e[0]], scale_mm * ico_v[e[1]], ico_strut);
+        bar(scale_mm * ico_v[e[0]], scale_mm * ico_v[e[1]], ico_strut);
+    for (v = ico_v) translate(scale_mm * v) sphere(joint_f * ico_strut);
 }
 
 // solid regular octahedron with the vertices scale_mm * oct_v
