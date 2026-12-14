@@ -35,7 +35,7 @@ clr = 0.3;            // clearance between the icosahedron and the socket
 stand_r = 48;         // radius of the cylinder
 stand_h = 30;         // height of the cylinder
 socket_depth = 15;    // depth of the socket, below the top of the cylinder
-wall = 2;             // wall thickness of the hollow stand
+wall = 1;             // wall thickness of the hollow stand (Shapeways full-color minimums: supported 0.8, unsupported 1.0)
 label_scale = 0.75;   // size of the permutation on the front
 // resolution: facets of at most $fa degrees or $fs mm (lower both for a faster preview)
 $fa = 1;
