@@ -55,7 +55,7 @@ turn = 60;           // the stand turned by this angle (0..step_angle); print at
 lift = 0;            // preview the stand lifted by this height (0..clr)
 
 /* [Size] */
-scale_mm = 35;        // cube edge length = 2 * scale_mm
+scale_mm = 27.5;      // cube edge length = 2 * scale_mm
 edge_r = 2.5 / 2;     // strut radius of the edges of the cube (mm)
 diag_r = 5 / 2;       // radius of the diagonals (mm)
 rod_r = 4 / 2;        // radius of the axis rod (mm); inside the diagonal when the axis is one
