@@ -16,10 +16,11 @@
 // icosahedron with any other axis of the same kind vertical, and for such
 // an axis the permutation is a different one of the same cycle type.
 //
-// The stand is hollow and open at the bottom (walls of thickness wall). Two
+// The stand is hollow and open at the bottom (walls of thickness wall). Three
 // reinforcements: a flat flange along the bottom rim, inwards (against
-// squeezing the cylinder), and a pin under the socket, ending pin_gap above
-// the floor (against pressing the body down into the socket).
+// squeezing the cylinder), a ring rib hanging under the top (against pressing
+// the top), and a pin under the socket, ending pin_gap above the floor
+// (against pressing the body down into the socket).
 
 /* [This version] */
 axis_dir = [0, 1, (1 + sqrt(5)) / 2];  // in icosahedron coordinates
@@ -42,6 +43,8 @@ wall = 0.81;          // wall thickness of the hollow stand (Shapeways full-colo
 flange_w = 5;         // width of the flange along the bottom rim (thickness wall)
 pin_r = 2.5;          // radius of the pin under the socket
 pin_gap = 0.3;        // the pin ends this far above the floor, so the stand stands on its rim
+rib_r = 36;           // radius of the ring rib under the top (between the socket and the outer wall)
+rib_h = 6;            // height of the ring rib (thickness wall)
 label_scale = 0.75;   // size of the permutation on the front
 // resolution: facets of at most $fa degrees or $fs mm (lower both for a faster preview)
 $fa = 1;
@@ -101,6 +104,11 @@ module body() {
             translate([0, 0, -2]) difference() {
                 cylinder(r = stand_r, h = wall + 2);
                 translate([0, 0, -1]) cylinder(r = stand_r - flange_w, h = wall + 4);
+            }
+            // the ring rib under the top
+            translate([0, 0, stand_h - rib_h]) difference() {
+                cylinder(r = rib_r + wall / 2, h = rib_h + 1);
+                translate([0, 0, -1]) cylinder(r = rib_r - wall / 2, h = rib_h + 3);
             }
             // the pin
             translate([0, 0, pin_gap]) cylinder(r = pin_r, h = stand_h);
