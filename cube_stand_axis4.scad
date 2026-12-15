@@ -16,8 +16,10 @@
 // cube with any other axis of the same kind vertical, and for such
 // an axis the permutation is a different one of the same cycle type.
 //
-// The stand is hollow and open at the bottom (walls of thickness wall), with
-// a thicker bead along the bottom rim of the cylinder.
+// The stand is hollow and open at the bottom (walls of thickness wall). Two
+// reinforcements: a flat flange along the bottom rim, inwards (against
+// squeezing the cylinder), and a pin under the socket, ending pin_gap above
+// the floor (against pressing the body down into the socket).
 
 /* [This version] */
 axis_dir = [0, 0, 1];  // in cube coordinates
@@ -37,9 +39,10 @@ clr = 0.3;            // clearance between the cube and the socket
 stand_r = 56;         // radius of the cylinder
 stand_h = 30;         // height of the cylinder
 socket_depth = 15;    // depth of the socket, below the top of the cylinder
-wall = 0.9;           // wall thickness of the hollow stand (Shapeways full-color minimum: supported 0.8)
-bead_w = 2;           // the bead along the bottom rim: total wall thickness there
-bead_h = 3;           // height of the bead (it then narrows to wall at 45 degrees)
+wall = 0.81;          // wall thickness of the hollow stand (Shapeways full-color minimum: supported 0.8)
+flange_w = 5;         // width of the flange along the bottom rim (thickness wall)
+pin_r = 2.5;          // radius of the pin under the socket
+pin_gap = 0.3;        // the pin ends this far above the floor, so the stand stands on its rim
 label_scale = 0.75;   // size of the permutation on the front
 // resolution: facets of at most $fa degrees or $fs mm (lower both for a faster preview)
 $fa = 1;
@@ -87,11 +90,15 @@ module body() {
         translate([0, 0, zc]) align() hull_balls(R_sock);
         // the hollow: open at the bottom, walls of thickness wall
         difference() {
-            rotate_extrude() polygon([
-                [0, -1], [stand_r - bead_w, -1], [stand_r - bead_w, bead_h],
-                [stand_r - wall, bead_h + bead_w - wall],
-                [stand_r - wall, stand_h - wall], [0, stand_h - wall]]);
+            translate([0, 0, -1]) cylinder(r = stand_r - wall, h = stand_h - wall + 1);
             translate([0, 0, zc]) align() hull_balls(R_sock + wall);
+            // the flange
+            translate([0, 0, -2]) difference() {
+                cylinder(r = stand_r, h = wall + 2);
+                translate([0, 0, -1]) cylinder(r = stand_r - flange_w, h = wall + 4);
+            }
+            // the pin
+            translate([0, 0, pin_gap]) cylinder(r = pin_r, h = stand_h);
         }
     }
 }
