@@ -33,17 +33,17 @@ cycles = [[1, 3, 2], [0]];
 only_color = "";     // for a colored export: only the parts of this color ("" = all)
 
 /* [Size] */
-scale_mm = 35;        // cube edge length = 2 * scale_mm (as in the cube file)
+scale_mm = 27.5;      // cube edge length = 2 * scale_mm (as in the cube file)
 ball_r = 1.25 * 1.25; // radius of the joint balls of the cube frame (as in the cube file)
 clr = 0.3;            // clearance between the cube and the socket
-stand_r = 53;         // radius of the cylinder
+stand_r = 44.5;       // radius of the cylinder
 stand_h = 30;         // height of the cylinder
-socket_depth = 15;    // depth of the socket, below the top of the cylinder
+socket_depth = 11.8;  // depth of the socket, below the top of the cylinder
 wall = 0.81;          // wall thickness of the hollow stand (Shapeways full-color minimum: supported 0.8)
 pin_r = 2.5;          // radius of the pin under the socket
 pin_gap = 0.3;        // the pin ends this far above the floor, so the stand stands on its rim
-rib_r = 37;           // radius of the ring rib under the top (between the socket and the outer wall)
-rib_h = 6;            // height of the ring rib (thickness wall)
+rib_r = 26.9;         // radius of the ring rib under the top (middle of the widest part of the top)
+rib_h = 6;            // height of the ring rib (thickness wall); 0: no ring rib
 label_scale = 0.75;   // size of the permutation on the front
 // resolution: facets of at most $fa degrees or $fs mm (lower both for a faster preview)
 $fa = 1;
@@ -94,7 +94,7 @@ module body() {
             translate([0, 0, -1]) cylinder(r = stand_r - wall, h = stand_h - wall + 1);
             translate([0, 0, zc]) align() hull_balls(R_sock + wall);
             // the ring rib under the top
-            translate([0, 0, stand_h - rib_h]) difference() {
+            if (rib_h > 0) translate([0, 0, stand_h - rib_h]) difference() {
                 cylinder(r = rib_r + wall / 2, h = rib_h + 1);
                 translate([0, 0, -1]) cylinder(r = rib_r - wall / 2, h = rib_h + 3);
             }

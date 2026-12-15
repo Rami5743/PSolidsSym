@@ -19,7 +19,7 @@ twist = 0;
 center_z = 0;
 
 /* [Size] */
-scale_mm = 35;        // cube edge length = 2 * scale_mm
+scale_mm = 27.5;      // cube edge length = 2 * scale_mm
 edge_r = 2.5 / 2;     // strut radius of the edges of the cube (mm)
 diag_r = 5 / 2;       // radius of the diagonals (mm)
 // resolution: facets of at most $fa degrees or $fs mm (lower both for a faster preview)
