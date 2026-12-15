@@ -268,8 +268,7 @@ function files(k) {
 function downloads(k) {
   const link = (href, t) => `<a href="${href}" download translate="no">${t}</a>`;
   document.getElementById('downloads').innerHTML =
-    `<tr><th>${both('להורדה', 'Download')}</th><th translate="no">OpenSCAD</th><th translate="no">STL</th><th translate="no">VRML</th><th>${both('<span translate="no">3MF</span> (מומלץ להדפסה בצבע)', '3MF (recommended for color printing)')}</th><th>${both('<span translate="no">VRML</span> עם טקסטורה', 'VRML with texture')}</th></tr>` +
-    files(k).map(([n, f]) => `<tr><td>${both(n[0], n[1])}</td><td>${link(f + '.scad', 'scad')}</td><td>${link('models/' + f + '.stl', 'stl')}</td><td>${link('models/' + f + '.wrl', 'wrl')}</td><td>${link('models/' + f + '.3mf', '3mf')}</td><td>${link('models/' + f + '_texture.zip', 'zip')}</td></tr>`).join('');
+    files(k).map(([n, f]) => `<tr><td>${both(n[0], n[1])}</td><td>${link(f + '.scad', 'scad')}</td><td>${link('models/' + f + '.stl', 'stl')}</td><td>${link('models/' + f + '.3mf', '3mf')}</td></tr>`).join('');
 }
 
 const box = document.getElementById('viewer');
