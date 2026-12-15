@@ -103,13 +103,13 @@ module body() {
             // the pin, joined to the bottom of the socket with a rounded corner of radius fillet_r
             translate([0, 0, pin_gap]) cylinder(r = pin_r, h = stand_h);
             rotate_extrude() difference() {
-                translate([pin_r - 0.01, stand_h - socket_depth - wall - fillet_r]) square([fillet_r + 0.01, stand_h]);
-                translate([pin_r + fillet_r, stand_h - socket_depth - wall - fillet_r]) circle(fillet_r);
+                translate([pin_r - 0.3, stand_h - socket_depth - wall - fillet_r]) square([fillet_r + 0.3, stand_h]);
+                translate([pin_r + fillet_r, stand_h - socket_depth - wall - fillet_r]) circle(fillet_r + 0.05);
             }
             // the outer wall, joined to the top with a rounded inner corner of radius fillet_r
             rotate_extrude() difference() {
                 translate([stand_r - wall - fillet_r, stand_h - wall - fillet_r]) square([fillet_r + 0.01, fillet_r + 0.01]);
-                translate([stand_r - wall - fillet_r, stand_h - wall - fillet_r]) circle(fillet_r - 0.02);
+                translate([stand_r - wall - fillet_r, stand_h - wall - fillet_r]) circle(fillet_r + 0.05);
             }
         }
     }
