@@ -19,7 +19,8 @@
 // The stand is hollow and open at the bottom (walls of thickness wall). Two
 // reinforcements: a ring rib hanging under the top (against pressing the
 // top), and a pin under the socket, ending pin_gap above the floor (against
-// pressing the body down into the socket).
+// pressing the body down into the socket). The rib, the pin and the outer
+// wall meet the top with rounded inner corners of radius fillet_r.
 
 /* [This version] */
 axis_dir = [0, 0, 1];  // in cube coordinates
@@ -104,6 +105,11 @@ module body() {
             rotate_extrude() difference() {
                 translate([pin_r - 0.01, stand_h - socket_depth - wall - fillet_r]) square([fillet_r + 0.01, stand_h]);
                 translate([pin_r + fillet_r, stand_h - socket_depth - wall - fillet_r]) circle(fillet_r);
+            }
+            // the outer wall, joined to the top with a rounded inner corner of radius fillet_r
+            rotate_extrude() difference() {
+                translate([stand_r - wall - fillet_r, stand_h - wall - fillet_r]) square([fillet_r + 0.01, fillet_r + 0.01]);
+                translate([stand_r - wall - fillet_r, stand_h - wall - fillet_r]) circle(fillet_r - 0.02);
             }
         }
     }
