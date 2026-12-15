@@ -336,6 +336,59 @@ module ring() {
                 text(str(step_angle, "°"), size = angle_text_size, font = bold_font,
                      halign = "center", valign = "center");
     ring_label();
+    ring_qr();
+}
+
+// ---- a QR code of the link https://shorturl.at/Ihhya, on the top of the ring at the back ----
+// QR code version 2, error correction M: qr_n x qr_n modules; qr_runs lists the
+// dark modules of each row as [row (from the top), first column, length].
+qr_n = 25;
+qr_runs = [[0, 0, 7], [0, 11, 1], [0, 14, 2], [0, 18, 7], [1, 0, 1],
+    [1, 6, 1], [1, 8, 1], [1, 13, 1], [1, 15, 1], [1, 18, 1], [1, 24, 1],
+    [2, 0, 1], [2, 2, 3], [2, 6, 1], [2, 10, 1], [2, 12, 1], [2, 15, 1],
+    [2, 18, 1], [2, 20, 3], [2, 24, 1], [3, 0, 1], [3, 2, 3], [3, 6, 1],
+    [3, 9, 1], [3, 11, 1], [3, 14, 1], [3, 18, 1], [3, 20, 3], [3, 24, 1],
+    [4, 0, 1], [4, 2, 3], [4, 6, 1], [4, 8, 1], [4, 10, 1], [4, 15, 2],
+    [4, 18, 1], [4, 20, 3], [4, 24, 1], [5, 0, 1], [5, 6, 1], [5, 9, 1],
+    [5, 11, 5], [5, 18, 1], [5, 24, 1], [6, 0, 7], [6, 8, 1], [6, 10, 1],
+    [6, 12, 1], [6, 14, 1], [6, 16, 1], [6, 18, 7], [7, 9, 1], [7, 13, 1],
+    [7, 15, 2], [8, 0, 1], [8, 2, 1], [8, 4, 1], [8, 6, 1], [8, 11, 1],
+    [8, 13, 4], [8, 20, 1], [8, 23, 1], [9, 0, 2], [9, 3, 2], [9, 9, 4],
+    [9, 16, 3], [9, 24, 1], [10, 2, 1], [10, 5, 2], [10, 8, 1], [10, 11, 1],
+    [10, 13, 1], [10, 16, 1], [10, 19, 1], [10, 22, 3], [11, 0, 1],
+    [11, 3, 1], [11, 7, 3], [11, 11, 4], [11, 17, 1], [11, 19, 1],
+    [11, 23, 1], [12, 2, 1], [12, 4, 3], [12, 9, 1], [12, 12, 1],
+    [12, 17, 3], [12, 21, 1], [12, 23, 2], [13, 3, 2], [13, 9, 3],
+    [13, 16, 3], [13, 21, 1], [13, 24, 1], [14, 0, 1], [14, 2, 1],
+    [14, 6, 1], [14, 8, 2], [14, 12, 1], [14, 14, 1], [14, 17, 1],
+    [14, 19, 1], [14, 22, 3], [15, 1, 2], [15, 4, 2], [15, 7, 1],
+    [15, 10, 2], [15, 13, 4], [15, 18, 1], [15, 20, 1], [15, 23, 1],
+    [16, 0, 1], [16, 2, 1], [16, 4, 1], [16, 6, 1], [16, 9, 1], [16, 12, 2],
+    [16, 16, 6], [17, 8, 1], [17, 10, 2], [17, 16, 1], [17, 20, 2],
+    [17, 23, 2], [18, 0, 7], [18, 9, 2], [18, 14, 3], [18, 18, 1],
+    [18, 20, 2], [18, 23, 2], [19, 0, 1], [19, 6, 1], [19, 9, 1],
+    [19, 11, 1], [19, 13, 1], [19, 16, 1], [19, 20, 2], [20, 0, 1],
+    [20, 2, 3], [20, 6, 1], [20, 8, 1], [20, 10, 1], [20, 12, 2],
+    [20, 16, 6], [21, 0, 1], [21, 2, 3], [21, 6, 1], [21, 10, 1],
+    [21, 12, 1], [21, 15, 1], [21, 19, 4], [22, 0, 1], [22, 2, 3],
+    [22, 6, 1], [22, 8, 1], [22, 10, 1], [22, 14, 4], [22, 20, 1],
+    [22, 24, 1], [23, 0, 1], [23, 6, 1], [23, 10, 2], [23, 13, 1],
+    [23, 16, 2], [23, 20, 2], [23, 23, 1], [24, 0, 7], [24, 8, 1],
+    [24, 11, 1], [24, 13, 1], [24, 15, 2], [24, 19, 1], [24, 23, 2]];
+qr_m = 0.65;          // size of a module (mm)
+qr_quiet = 2;         // quiet zone around the code (modules)
+qr_patch = 0.4;       // the white patch stands this far out of the top of the ring
+qr_dot = 0.6;         // the dark modules stand this far out of the white patch
+qr_side = (qr_n + 2 * qr_quiet) * qr_m;
+qr_rc = (hole_r + ring_out_r) / 2;      // distance of the center of the code from the axis
+module ring_qr() {
+    // read from the back: the top of the code points to the axis
+    translate([0, qr_rc, ring_h - 0.01]) rotate(180) {
+        paint("white") translate([-qr_side / 2, -qr_side / 2, 0]) cube([qr_side, qr_side, qr_patch]);
+        paint("black") for (t = qr_runs)
+            translate([(t[1] - qr_n / 2) * qr_m, (qr_n / 2 - t[0] - 1) * qr_m, qr_patch - 0.1])
+                cube([t[2] * qr_m, qr_m, qr_dot + 0.1]);
+    }
 }
 
 // the permutation on the front of the outer wall of the ring, centered
@@ -378,3 +431,4 @@ assert(groove_h + clr < disk_h - 2, "the groove must stay below the top of the d
 assert(hole_r < disk_r - groove_depth, "the top of the ring must cover the rim of the disk");
 assert(hole_r - flange_r >= clr - 1e-6, "the neck must rise inside the hole");
 assert(arrow_r + arrow_head_w / 2 < ring_out_r - 1, "the arrow must fit on the lip");
+assert(qr_rc - qr_side / 2 > hole_r + 0.5 && norm([qr_rc + qr_side / 2, qr_side / 2]) < ring_out_r - 0.3, "the QR code must fit on the top of the ring");
