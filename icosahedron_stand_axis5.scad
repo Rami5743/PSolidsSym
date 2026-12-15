@@ -37,7 +37,7 @@ scale_mm = 30;        // icosahedron edge length = 2 * scale_mm (as in the icosa
 ball_r = 1.25 * 0.9;  // radius of the joint balls of the icosahedron frame (as in the icosahedron file)
 clr = 0.3;            // clearance between the icosahedron and the socket
 stand_r = 44.5;       // radius of the cylinder
-stand_h = 30;         // height of the cylinder
+stand_h = 16.3;       // height of the cylinder: the bottom of the icosahedron socket ends 0.5 mm above the floor
 socket_depth = 15;    // depth of the socket, below the top of the cylinder
 wall = 0.81;          // wall thickness of the hollow stand (Shapeways full-color minimum: supported 0.8)
 pin_r = 2.5;          // radius of the pin under the socket
@@ -106,10 +106,13 @@ module body() {
                 translate([rib_r - wall / 2 - 3 * fillet_r, stand_h - wall + 0.01]) square([wall + 6 * fillet_r, wall + 1]);
             }
             // the pin, joined to the bottom of the socket with a rounded corner of radius fillet_r
-            translate([0, 0, pin_gap]) cylinder(r = pin_r, h = stand_h);
-            rotate_extrude() difference() {
-                translate([pin_r - 0.3, stand_h - socket_depth - wall - fillet_r]) square([fillet_r + 0.3, stand_h]);
-                translate([pin_r + fillet_r, stand_h - socket_depth - wall - fillet_r]) circle(fillet_r + 0.05);
+            // (only where the socket ends well above the floor; otherwise the floor itself supports it)
+            if (stand_h - socket_depth - wall - pin_gap > 2 * fillet_r) {
+                translate([0, 0, pin_gap]) cylinder(r = pin_r, h = stand_h);
+                rotate_extrude() difference() {
+                    translate([pin_r - 0.3, stand_h - socket_depth - wall - fillet_r]) square([fillet_r + 0.3, stand_h]);
+                    translate([pin_r + fillet_r, stand_h - socket_depth - wall - fillet_r]) circle(fillet_r + 0.05);
+                }
             }
             // the outer wall, joined to the top with a rounded inner corner of radius fillet_r
             rotate_extrude() difference() {
@@ -184,11 +187,10 @@ qr_runs = [[0, 0, 7], [0, 11, 1], [0, 14, 2], [0, 18, 7], [1, 0, 1],
     [22, 24, 1], [23, 0, 1], [23, 6, 1], [23, 10, 2], [23, 13, 1],
     [23, 16, 2], [23, 20, 2], [23, 23, 1], [24, 0, 7], [24, 8, 1],
     [24, 11, 1], [24, 13, 1], [24, 15, 2], [24, 19, 1], [24, 23, 2]];
-qr_m = 0.85;          // size of a module (mm)
-qr_quiet = 3;         // quiet zone around the code (modules)
-qr_patch = 0.4;       // the white patch stands this far out of the wall
-qr_dot = 0.6;         // the dark modules stand this far out of the white patch
-qr_grow = 0.1;        // each dark run is grown by this on every side, so that modules touching only at a corner overlap (a manifold mesh)
+qr_m = 0.5;           // size of a module (mm)
+qr_quiet = 2;         // quiet zone around the code (modules)
+qr_patch = 0.1;       // the code is printed in color: it stands only this far out of the wall, flush in effect
+qr_grow = 0.05;       // each dark run is grown by this on every side, so that modules touching only at a corner overlap (a manifold mesh)
 // a piece of a tube: angles a0..a1 (degrees), heights z0..z1, radii r0..r1
 module tube_piece(a0, a1, z0, z1, r0, r1) {
     rotate(a0) rotate_extrude(angle = a1 - a0) translate([r0, z0]) square([r1 - r0, z1 - z0]);
@@ -199,12 +201,16 @@ module back() {
     a_left = 90 - qr_n / 2 * da;              // the back is at 90 degrees; seen from outside, the angle grows to the right
     z_top = stand_h / 2 + qr_n / 2 * qr_m;   // top of the first row
     fn = floor(360 / da);                    // one facet per module
-    paint("white") tube_piece(90 - side / 2 / stand_r * 180 / PI, 90 + side / 2 / stand_r * 180 / PI,
-                              stand_h / 2 - side / 2, stand_h / 2 + side / 2, stand_r - 0.6, stand_r + qr_patch, $fn = fn);
-    paint("black") for (t = qr_runs)
+    // the dark modules cut out of one patch (white: the rest of the patch), so the code is flat
+    // and only the color shows; cutting both from the same patch keeps their outer faces identical
+    module patch() tube_piece(90 - side / 2 / stand_r * 180 / PI, 90 + side / 2 / stand_r * 180 / PI,
+                              stand_h / 2 - side / 2, stand_h / 2 + side / 2, stand_r - 0.3, stand_r + qr_patch, $fn = fn);
+    module dark() for (t = qr_runs)
         tube_piece(a_left + t[1] * da - qr_grow / stand_r * 180 / PI, a_left + (t[1] + t[2]) * da + qr_grow / stand_r * 180 / PI,
                    z_top - (t[0] + 1) * qr_m - qr_grow, z_top - t[0] * qr_m + qr_grow,
-                   stand_r + qr_patch - 0.1, stand_r + qr_patch + qr_dot, $fn = fn);
+                   stand_r - 1, stand_r + 1, $fn = fn);
+    paint("white") difference() { patch(); dark(); }
+    paint("black") intersection() { patch(); dark(); }
 }
 
 module stand_model() {
@@ -216,5 +222,5 @@ module stand_model() {
 stand_model();
 
 // sanity checks
-assert(socket_depth < stand_h - wall - 2, "the socket must leave a floor under it");
+assert(socket_depth + wall + 0.4 <= stand_h, "the socket must end above the floor");
 assert(sum([for (cy = cycles) len(cy)]) == 5, "the cycles must list the five octahedra");
