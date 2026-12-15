@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" data-title-he="חבורות הסימטריות של העשרימון ושל הקובייה" data-title-en="Symmetry groups of the icosahedron and the cube">
+<html lang="he" dir="rtl" data-title-he="חבורות הסימטריות של פאונים משוכללים" data-title-en="Symmetry groups of regular polyhedra">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>חבורות הסימטריות של העשרימון ושל הקובייה</title>
+<title>חבורות הסימטריות של פאונים משוכללים</title>
 <script>
 (function () {
   "use strict";
@@ -88,7 +88,10 @@
   .versions button:first-child { border-start-start-radius: 6px; border-end-start-radius: 6px; }
   .versions button:last-child { border-start-end-radius: 6px; border-end-end-radius: 6px; border-inline-start: none; }
   .versions button.on { background: var(--accent); color: #fff; }
-  body.v-simple .only-axis, body.v-axis .only-simple, body.v-simple #cubetabs { display: none; }
+  body.s-ico [data-shape="cube"], body.s-cube [data-shape="ico"] { display: none; }
+  .picker { margin: 6px 0; }
+  .picker .tabs { margin: 6px 0; }
+  #downloads td:first-child { text-align: start; }
   #viewer { position: relative; width: 100%; height: min(72vh, 640px); background: #fff;
             border: 1px solid var(--line); border-radius: 10px; overflow: hidden; touch-action: none; }
   #viewer canvas { display: block; width: 100%; height: 100%; }
@@ -140,7 +143,7 @@
                "three/addons/": "./web/three/addons/" } }
 </script>
 </head>
-<body class="v-simple">
+<body class="v-simple s-ico">
 <main>
 <header class="topbar"><nav class="lang-switch" aria-label="שפה · Language">
   <a href="?lang=he" data-set-lang="he" hreflang="he" lang="he" dir="rtl">
@@ -152,276 +155,87 @@
     <span>English</span>
   </a>
 </nav></header>
-<h1><span data-l="he">חבורות הסימטריות של העשרימון ושל הקובייה</span><span data-l="en" lang="en-US">Symmetry groups of the icosahedron and the cube</span></h1>
+<h1><span data-l="he">חבורות הסימטריות של פאונים משוכללים</span><span data-l="en" lang="en-US">Symmetry groups of regular polyhedra</span></h1>
 
-<h2><span data-l="he">העשרימון וחמשת התמניונים</span><span data-l="en" lang="en-US">The icosahedron and the five octahedra</span></h2>
-<p data-l="he">
-לעשרימון המשוכלל יש 30 צלעות. את 30 אמצעי הצלעות אפשר לחלק לחמש קבוצות של שש נקודות,
-כך שכל קבוצה היא קבוצת הקודקודים של תמניון משוכלל. כך מתקבלים חמישה תמניונים משוכללים החסומים
-בעשרימון. בדגמים כל תמניון צבוע בצבע משלו:
-<span class="dot" style="background:red"></span>אדום,
-<span class="dot" style="background:gold"></span>צהוב,
-<span class="dot" style="background:limegreen"></span>ירוק,
-<span class="dot" style="background:deepskyblue"></span>תכלת
-<span class="dot" style="background:magenta"></span>וסגול.
-</p>
-<p data-l="en" lang="en-US">
-The regular icosahedron has 30 edges. Their 30 midpoints can be split into five sets of six points
-so that each set is the set of vertices of a regular octahedron. This gives five regular octahedra
-inscribed in the icosahedron. In the models each octahedron has its own color:
-<span class="dot" style="background:red"></span>red,
-<span class="dot" style="background:gold"></span>yellow,
-<span class="dot" style="background:limegreen"></span>green,
-<span class="dot" style="background:deepskyblue"></span>light blue, and
-<span class="dot" style="background:magenta"></span>purple.
-</p>
-<p data-l="he">
-<b>חבורת הסיבובים של העשרימון</b> היא חבורת הסיבובים של המרחב שמעבירים את העשרימון לעצמו. יש בה 60 איברים.
-כל סיבוב כזה מעביר גם את חמשת התמניונים זה לזה, ולכן קובע תמורה של חמשת הצבעים.
-רק סיבוב הזהות משאיר את כל חמשת התמניונים במקומם, ולכן התמורות האלה מזהות את חבורת הסיבובים עם
-תת־חבורה בת 60 איברים של חבורת התמורות <span class="m" translate="no">S<sub>5</sub></span>.
-כל התמורות שמתקבלות הן זוגיות. יש בדיוק 60 תמורות זוגיות של חמישה איברים, ולכן חבורת הסיבובים של העשרימון
-איזומורפית לחבורת התמורות הזוגיות <span class="m" translate="no">A<sub>5</sub></span>.
-</p>
-<p data-l="en" lang="en-US">
-<b>The rotation group of the icosahedron</b> is the group of rotations of space that map the icosahedron
-to itself. It has 60 elements. Each such rotation also permutes the five octahedra, and so it determines
-a permutation of the five colors. Only the identity leaves all five octahedra in place, so these
-permutations identify the rotation group with a subgroup of order 60 of the symmetric group
-<span class="m" translate="no">S<sub>5</sub></span>. All the permutations obtained are even. There are
-exactly 60 even permutations of five elements, so the rotation group of the icosahedron is isomorphic to
-the alternating group <span class="m" translate="no">A<sub>5</sub></span>.
-</p>
-<p data-l="he">
-כל סיבוב שאינו הזהות הוא סיבוב סביב ציר שעובר במרכז העשרימון. יש שלושה סוגים של צירים,
-וסוג הציר קובע את מבנה המחזורים של התמורה:
-</p>
-<p data-l="en" lang="en-US">
-Every rotation other than the identity is a rotation about an axis through the center of the icosahedron.
-There are three kinds of axes, and the kind of axis determines the cycle type of the permutation:
-</p>
-<div class="tablewrap"><table>
-  <tr><th><span data-l="he">הציר עובר דרך</span><span data-l="en" lang="en-US">The axis passes through</span></th>
-      <th><span data-l="he">מספר הצירים</span><span data-l="en" lang="en-US">Number of axes</span></th>
-      <th><span data-l="he">הסיבוב הבסיסי</span><span data-l="en" lang="en-US">Basic rotation</span></th>
-      <th><span data-l="he">סיבובים שאינם הזהות</span><span data-l="en" lang="en-US">Rotations other than the identity</span></th>
-      <th><span data-l="he">התמורה</span><span data-l="en" lang="en-US">The permutation</span></th></tr>
-  <tr><td><span data-l="he">שני קודקודים נגדיים</span><span data-l="en" lang="en-US">two opposite vertices</span></td><td>6</td><td>72°</td><td>6 · 4 = 24</td>
-      <td><span data-l="he">מחזור באורך 5</span><span data-l="en" lang="en-US">a cycle of length 5</span></td></tr>
-  <tr><td><span data-l="he">מרכזי שתי פאות נגדיות</span><span data-l="en" lang="en-US">the centers of two opposite faces</span></td><td>10</td><td>120°</td><td>10 · 2 = 20</td>
-      <td><span data-l="he">מחזור באורך 3; שני תמניונים נשארים במקומם</span><span data-l="en" lang="en-US">a cycle of length 3; two octahedra stay in place</span></td></tr>
-  <tr><td><span data-l="he">אמצעי שתי צלעות נגדיות</span><span data-l="en" lang="en-US">the midpoints of two opposite edges</span></td><td>15</td><td>180°</td><td>15 · 1 = 15</td>
-      <td><span data-l="he">מכפלה של שני חילופים; תמניון אחד נשאר במקומו</span><span data-l="en" lang="en-US">a product of two transpositions; one octahedron stays in place</span></td></tr>
-</table></div>
-<p data-l="he">
-יחד עם הזהות: <span class="m" translate="no">1 + 24 + 20 + 15 = 60</span>. זו בדיוק החלוקה של
-<span class="m" translate="no">A<sub>5</sub></span> לפי מבנה המחזורים: הזהות, 24 מחזורים באורך 5, 20 מחזורים באורך 3,
-ו־15 מכפלות של שני חילופים זרים.
-</p>
-<p data-l="en" lang="en-US">
-Together with the identity: <span class="m" translate="no">1 + 24 + 20 + 15 = 60</span>. This is exactly the
-partition of <span class="m" translate="no">A<sub>5</sub></span> by cycle type: the identity, 24 cycles of
-length 5, 20 cycles of length 3, and 15 products of two disjoint transpositions.
-</p>
-
-<h2><span data-l="he">הקובייה וארבעת האלכסונים</span><span data-l="en" lang="en-US">The cube and its four diagonals</span></h2>
-<p data-l="he">
-לקובייה ארבעה אלכסונים ראשיים: כל אחד מהם מחבר שני קודקודים נגדיים, וכולם עוברים במרכז הקובייה.
-בדגמים כל אלכסון צבוע בצבע משלו:
-<span class="dot" style="background:red"></span>אדום,
-<span class="dot" style="background:gold"></span>צהוב,
-<span class="dot" style="background:limegreen"></span>ירוק
-<span class="dot" style="background:deepskyblue"></span>ותכלת.
-</p>
-<p data-l="en" lang="en-US">
-The cube has four main diagonals: each joins two opposite vertices, and all of them pass through the
-center of the cube. In the models each diagonal has its own color:
-<span class="dot" style="background:red"></span>red,
-<span class="dot" style="background:gold"></span>yellow,
-<span class="dot" style="background:limegreen"></span>green, and
-<span class="dot" style="background:deepskyblue"></span>light blue.
-</p>
-<p data-l="he">
-<b>חבורת הסיבובים של הקובייה</b> היא חבורת הסיבובים של המרחב שמעבירים את הקובייה לעצמה. יש בה 24 איברים.
-כל סיבוב כזה מעביר את ארבעת האלכסונים זה לזה, ולכן קובע תמורה של ארבעת הצבעים.
-רק סיבוב הזהות משאיר את כל ארבעת האלכסונים במקומם, ולכן התמורות האלה מזהות את חבורת הסיבובים עם
-תת־חבורה בת 24 איברים של <span class="m" translate="no">S<sub>4</sub></span>. ל־<span class="m" translate="no">S<sub>4</sub></span> יש בדיוק 24 איברים,
-ולכן חבורת הסיבובים של הקובייה איזומורפית ל־<span class="m" translate="no">S<sub>4</sub></span> כולה.
-בניגוד לעשרימון, כאן מתקבלות גם תמורות אי־זוגיות.
-</p>
-<p data-l="en" lang="en-US">
-<b>The rotation group of the cube</b> is the group of rotations of space that map the cube to itself.
-It has 24 elements. Each such rotation permutes the four diagonals, and so it determines a permutation
-of the four colors. Only the identity leaves all four diagonals in place, so these permutations identify
-the rotation group with a subgroup of order 24 of <span class="m" translate="no">S<sub>4</sub></span>.
-Since <span class="m" translate="no">S<sub>4</sub></span> has exactly 24 elements, the rotation group of the
-cube is isomorphic to all of <span class="m" translate="no">S<sub>4</sub></span>. Unlike the icosahedron,
-here odd permutations occur as well.
-</p>
-<div class="tablewrap"><table>
-  <tr><th><span data-l="he">הציר עובר דרך</span><span data-l="en" lang="en-US">The axis passes through</span></th>
-      <th><span data-l="he">מספר הצירים</span><span data-l="en" lang="en-US">Number of axes</span></th>
-      <th><span data-l="he">הסיבוב הבסיסי</span><span data-l="en" lang="en-US">Basic rotation</span></th>
-      <th><span data-l="he">סיבובים שאינם הזהות</span><span data-l="en" lang="en-US">Rotations other than the identity</span></th>
-      <th><span data-l="he">התמורה</span><span data-l="en" lang="en-US">The permutation</span></th></tr>
-  <tr><td rowspan="2"><span data-l="he">מרכזי שתי פאות נגדיות</span><span data-l="en" lang="en-US">the centers of two opposite faces</span></td><td rowspan="2">3</td><td rowspan="2">90°</td>
-      <td>3 · 2 = 6 <span data-l="he">(סיבוב ב־90° או ב־270°)</span><span data-l="en" lang="en-US">(rotation by 90° or 270°)</span></td>
-      <td><span data-l="he">מחזור באורך 4</span><span data-l="en" lang="en-US">a cycle of length 4</span></td></tr>
-  <tr><td>3 · 1 = 3 <span data-l="he">(סיבוב ב־180°)</span><span data-l="en" lang="en-US">(rotation by 180°)</span></td>
-      <td><span data-l="he">מכפלה של שני חילופים</span><span data-l="en" lang="en-US">a product of two transpositions</span></td></tr>
-  <tr><td><span data-l="he">שני קודקודים נגדיים (לאורך אלכסון)</span><span data-l="en" lang="en-US">two opposite vertices (along a diagonal)</span></td><td>4</td><td>120°</td><td>4 · 2 = 8</td>
-      <td><span data-l="he">מחזור באורך 3; האלכסון שעל הציר נשאר במקומו</span><span data-l="en" lang="en-US">a cycle of length 3; the diagonal on the axis stays in place</span></td></tr>
-  <tr><td><span data-l="he">אמצעי שתי צלעות נגדיות</span><span data-l="en" lang="en-US">the midpoints of two opposite edges</span></td><td>6</td><td>180°</td><td>6 · 1 = 6</td>
-      <td><span data-l="he">חילוף; שני אלכסונים נשארים במקומם</span><span data-l="en" lang="en-US">a transposition; two diagonals stay in place</span></td></tr>
-</table></div>
-<p data-l="he">
-יחד עם הזהות: <span class="m" translate="no">1 + 6 + 3 + 8 + 6 = 24</span>. זו בדיוק החלוקה של
-<span class="m" translate="no">S<sub>4</sub></span> לפי מבנה המחזורים: הזהות, 6 מחזורים באורך 4, 3 מכפלות של שני חילופים זרים,
-8 מחזורים באורך 3 ו־6 חילופים.
-</p>
-<p data-l="en" lang="en-US">
-Together with the identity: <span class="m" translate="no">1 + 6 + 3 + 8 + 6 = 24</span>. This is exactly the
-partition of <span class="m" translate="no">S<sub>4</sub></span> by cycle type: the identity, 6 cycles of length 4,
-3 products of two disjoint transpositions, 8 cycles of length 3, and 6 transpositions.
-</p>
-
-<h2><span data-l="he">צפייה בתלת־ממד</span><span data-l="en" lang="en-US">3D view</span></h2>
-<p data-l="he">
-כל דגם מראה ציר סיבוב אחד, אנכי, והסיבוב הבסיסי סביבו הוא נגד כיוון השעון במבט מלמעלה.
-על הבסיס מופיעה התמורה של הסיבוב הבסיסי, כמכפלה של מחזורים זרים של צבעים.
-מחזור <bdo dir="ltr" class="perm">(<span class="dot" style="background:gold"></span><span class="dot" style="background:limegreen"></span><span class="dot" style="background:magenta"></span>)</bdo>
-פירושו שהסיבוב מעביר את הגוף הצהוב למקומו של הירוק, את הירוק למקומו של הסגול, ואת הסגול למקומו של הצהוב.
-גוף שנשאר במקומו מופיע כמחזור באורך 1, כלומר נקודה צבעונית אחת בסוגריים.
-</p>
-<p data-l="he">
-יש שתי גרסאות. בגרסה הפשוטה העשרימון מונח בשקע שבראש מעמד, כשהציר אנכי, והתמורה מופיעה על חזית המעמד.
-העשרימון נכנס לשקע גם כשציר אחר מאותו סוג אנכי, ואז הסיבוב הוא סיבוב אחר באותה מחלקת צמידות, עם תמורה אחרת מאותו מבנה מחזורים;
-התמורה שעל המעמד שייכת לציר שמוצג כאן.
-בגרסה עם ציר, הציר עובר לאורך כל הדגם ומסתיים בחץ, והתמורה מופיעה על הטבעת שבבסיס.
-</p>
-<p data-l="en" lang="en-US">
-Each model shows one rotation axis, vertical, and the basic rotation about it is counterclockwise as seen
-from above. The base shows the permutation of the basic rotation as a product of disjoint cycles of colors. A cycle
-<bdo dir="ltr" class="perm">(<span class="dot" style="background:gold"></span><span class="dot" style="background:limegreen"></span><span class="dot" style="background:magenta"></span>)</bdo>
-means that the rotation takes the yellow body to the position of the green one, the green to the position of
-the purple one, and the purple to the position of the yellow one. A body that stays in place appears as a
-cycle of length 1, that is, a single colored dot in parentheses.
-</p>
-<p data-l="en" lang="en-US">
-There are two versions. In the simple version the icosahedron sits in a socket on top of a stand, with the
-axis vertical, and the permutation is on the front of the stand. The icosahedron also fits the socket with
-another axis of the same kind vertical; the rotation is then a different one in the same conjugacy class,
-with a different permutation of the same cycle type. The permutation on the stand belongs to the axis shown here.
-In the version with an axis, the axis runs through the whole model and ends in an arrow, and the permutation
-is on the ring at the base.
-</p>
-<div class="tabs">
-  <span class="grp"><span data-l="he">עשרימון:</span><span data-l="en" lang="en-US">Icosahedron:</span></span>
-  <button data-k="axis5" class="on"><span data-l="he">ציר מסדר 5</span><span data-l="en" lang="en-US">Axis of order 5</span></button>
-  <button data-k="axis3"><span data-l="he">ציר מסדר 3</span><span data-l="en" lang="en-US">Axis of order 3</span></button>
-  <button data-k="axis2"><span data-l="he">ציר מסדר 2</span><span data-l="en" lang="en-US">Axis of order 2</span></button>
+<div class="picker">
+  <div class="tabs">
+    <span class="grp"><span data-l="he">עשרימון:</span><span data-l="en" lang="en-US">Icosahedron:</span></span>
+    <button data-k="axis5" class="on"><span data-l="he">ציר מסדר 5</span><span data-l="en" lang="en-US">Axis of order 5</span></button>
+    <button data-k="axis3"><span data-l="he">ציר מסדר 3</span><span data-l="en" lang="en-US">Axis of order 3</span></button>
+    <button data-k="axis2"><span data-l="he">ציר מסדר 2</span><span data-l="en" lang="en-US">Axis of order 2</span></button>
+  </div>
+  <div class="tabs">
+    <span class="grp"><span data-l="he">קובייה:</span><span data-l="en" lang="en-US">Cube:</span></span>
+    <button data-k="cube_axis4"><span data-l="he">ציר מסדר 4</span><span data-l="en" lang="en-US">Axis of order 4</span></button>
+    <button data-k="cube_axis3"><span data-l="he">ציר מסדר 3</span><span data-l="en" lang="en-US">Axis of order 3</span></button>
+    <button data-k="cube_axis2"><span data-l="he">ציר מסדר 2</span><span data-l="en" lang="en-US">Axis of order 2</span></button>
+  </div>
 </div>
-<div class="tabs" id="cubetabs">
-  <span class="grp"><span data-l="he">קובייה:</span><span data-l="en" lang="en-US">Cube:</span></span>
-  <button data-k="cube_axis4"><span data-l="he">ציר מסדר 4</span><span data-l="en" lang="en-US">Axis of order 4</span></button>
-  <button data-k="cube_axis3"><span data-l="he">ציר מסדר 3</span><span data-l="en" lang="en-US">Axis of order 3</span></button>
-  <button data-k="cube_axis2"><span data-l="he">ציר מסדר 2</span><span data-l="en" lang="en-US">Axis of order 2</span></button>
-</div>
-<p class="info" id="axisinfo"></p>
 <div class="versions">
   <button data-v="simple" class="on"><span data-l="he">גרסה פשוטה</span><span data-l="en" lang="en-US">Simple version</span></button>
   <button data-v="axis"><span data-l="he">גרסה עם ציר</span><span data-l="en" lang="en-US">Version with an axis</span></button>
 </div>
 <div id="viewer"><div id="loading"><span data-l="he">טוען…</span><span data-l="en" lang="en-US">Loading…</span></div></div>
 <div class="control">
-  <span><span data-l="he">סיבוב:</span><span data-l="en" lang="en-US">Rotation:</span></span>
-  <input id="turn" type="range" min="0" max="72" step="0.5" value="0">
+  <input id="turn" type="range" min="0" max="72" step="0.5" value="0" aria-label="rotation">
   <span class="val" id="turnval">0°</span>
 </div>
-<p class="info" data-l="he"><span class="only-simple">גרירת הסמן מרימה את הגוף מעל המעמד, מסובבת אותו סביב הציר בסיבוב הבסיסי ומורידה אותו בחזרה לשקע.</span><span class="only-axis">גרירת הסמן מסובבת את הגוף סביב הציר, מהמצב ההתחלתי ועד הסיבוב הבסיסי.</span>
-גרירה בתוך החלון מסובבת את נקודת המבט, וגלגלת העכבר (או צביטה) מקרבת ומרחיקה.</p>
-<p class="info" data-l="en" lang="en-US"><span class="only-simple">Dragging the slider lifts the body above the stand, turns it about the axis by the basic rotation, and lowers it back into the socket.</span><span class="only-axis">Dragging the slider turns the body about the axis, from the starting position
-to the basic rotation.</span> Dragging inside the window turns the view, and the mouse wheel (or a pinch) zooms in and out.</p>
+<p class="info" id="axisinfo"></p>
 
-<h2><span data-l="he">קבצים להורדה</span><span data-l="en" lang="en-US">Downloads</span></h2>
+<div class="tablewrap"><table id="downloads"></table></div>
+
+<section data-shape="ico">
+<h2><span data-l="he">העשרימון וחמשת התמניונים</span><span data-l="en" lang="en-US">The icosahedron and the five octahedra</span></h2>
+<p data-l="he">
+את 30 אמצעי הצלעות של העשרימון אפשר לחלק לחמש שישיות, שכל אחת מהן היא קבוצת הקודקודים של תמניון משוכלל.
+כל סימטריה של העשרימון מעבירה את חמשת התמניונים זה לזה, ולכן קובעת תמורה של חמשת הצבעים.
+רק הזהות משאירה את כולם במקומם, ולכן חבורת הסימטריות, שיש בה 60 איברים, משוכנת ב־<span class="m" translate="no">S<sub>5</sub></span>.
+כל התמורות המתקבלות זוגיות, ולכן היא איזומורפית ל־<span class="m" translate="no">A<sub>5</sub></span>.
+</p>
+<p data-l="en" lang="en-US">
+The 30 edge midpoints of the icosahedron split into five sets of six, each the vertex set of a regular octahedron.
+Every symmetry of the icosahedron permutes the five octahedra, and so permutes the five colors.
+Only the identity fixes all of them, so the symmetry group, of order 60, embeds in <span class="m" translate="no">S<sub>5</sub></span>.
+All the permutations obtained are even, so the group is isomorphic to <span class="m" translate="no">A<sub>5</sub></span>.
+</p>
 <div class="tablewrap"><table>
-  <tr><th><span data-l="he">דגם</span><span data-l="en" lang="en-US">Model</span></th>
-      <th><span data-l="he">מקור (<span translate="no">OpenSCAD</span>)</span><span data-l="en" lang="en-US">Source (OpenSCAD)</span></th>
-      <th><span data-l="he"><span translate="no">STL</span> צבעוני</span><span data-l="en" lang="en-US">Colored STL</span></th>
-      <th><span data-l="he"><span translate="no">VRML</span> צבעוני</span><span data-l="en" lang="en-US">Colored VRML</span></th>
-      <th><span data-l="he"><span translate="no">3MF</span> צבעוני</span><span data-l="en" lang="en-US">Colored 3MF</span></th>
-      <th><span data-l="he"><span translate="no">VRML</span> עם טקסטורה</span><span data-l="en" lang="en-US">VRML with texture</span></th></tr>
-  <tr><th colspan="6" class="sub"><span data-l="he">גרסה פשוטה: העשרימון ושלושה מעמדים</span><span data-l="en" lang="en-US">Simple version: the icosahedron and three stands</span></th></tr>
-  <tr><td><span data-l="he">העשרימון והתמניונים</span><span data-l="en" lang="en-US">The icosahedron and the octahedra</span></td>
-      <td><a href="icosahedron_solid_octahedra.scad" download translate="no">scad</a></td>
-      <td><a href="models/icosahedron_solid_octahedra.stl" download translate="no">stl</a></td>
-      <td><a href="models/icosahedron_solid_octahedra.wrl" download translate="no">wrl</a></td>
-      <td><a href="models/icosahedron_solid_octahedra.3mf" download translate="no">3mf</a></td>
-      <td><a href="models/icosahedron_solid_octahedra_texture.zip" download translate="no">zip</a></td></tr>
-  <tr><td><span data-l="he">מעמד לציר מסדר 5</span><span data-l="en" lang="en-US">Stand for the axis of order 5</span></td>
-      <td><a href="icosahedron_stand_axis5.scad" download translate="no">scad</a></td>
-      <td><a href="models/icosahedron_stand_axis5.stl" download translate="no">stl</a></td>
-      <td><a href="models/icosahedron_stand_axis5.wrl" download translate="no">wrl</a></td>
-      <td><a href="models/icosahedron_stand_axis5.3mf" download translate="no">3mf</a></td>
-      <td><a href="models/icosahedron_stand_axis5_texture.zip" download translate="no">zip</a></td></tr>
-  <tr><td><span data-l="he">מעמד לציר מסדר 3</span><span data-l="en" lang="en-US">Stand for the axis of order 3</span></td>
-      <td><a href="icosahedron_stand_axis3.scad" download translate="no">scad</a></td>
-      <td><a href="models/icosahedron_stand_axis3.stl" download translate="no">stl</a></td>
-      <td><a href="models/icosahedron_stand_axis3.wrl" download translate="no">wrl</a></td>
-      <td><a href="models/icosahedron_stand_axis3.3mf" download translate="no">3mf</a></td>
-      <td><a href="models/icosahedron_stand_axis3_texture.zip" download translate="no">zip</a></td></tr>
-  <tr><td><span data-l="he">מעמד לציר מסדר 2</span><span data-l="en" lang="en-US">Stand for the axis of order 2</span></td>
-      <td><a href="icosahedron_stand_axis2.scad" download translate="no">scad</a></td>
-      <td><a href="models/icosahedron_stand_axis2.stl" download translate="no">stl</a></td>
-      <td><a href="models/icosahedron_stand_axis2.wrl" download translate="no">wrl</a></td>
-      <td><a href="models/icosahedron_stand_axis2.3mf" download translate="no">3mf</a></td>
-      <td><a href="models/icosahedron_stand_axis2_texture.zip" download translate="no">zip</a></td></tr>
-  <tr><th colspan="6" class="sub"><span data-l="he">גרסה עם ציר</span><span data-l="en" lang="en-US">Version with an axis</span></th></tr>
-  <tr><td><span data-l="he">עשרימון, ציר מסדר 5</span><span data-l="en" lang="en-US">Icosahedron, axis of order 5</span></td>
-      <td><a href="icosahedron_solid_octahedra_axis5.scad" download translate="no">scad</a></td>
-      <td><a href="models/icosahedron_solid_octahedra_axis5.stl" download translate="no">stl</a></td>
-      <td><a href="models/icosahedron_solid_octahedra_axis5.wrl" download translate="no">wrl</a></td>
-      <td><a href="models/icosahedron_solid_octahedra_axis5.3mf" download translate="no">3mf</a></td>
-      <td><a href="models/icosahedron_solid_octahedra_axis5_texture.zip" download translate="no">zip</a></td></tr>
-  <tr><td><span data-l="he">עשרימון, ציר מסדר 3</span><span data-l="en" lang="en-US">Icosahedron, axis of order 3</span></td>
-      <td><a href="icosahedron_solid_octahedra_axis3.scad" download translate="no">scad</a></td>
-      <td><a href="models/icosahedron_solid_octahedra_axis3.stl" download translate="no">stl</a></td>
-      <td><a href="models/icosahedron_solid_octahedra_axis3.wrl" download translate="no">wrl</a></td>
-      <td><a href="models/icosahedron_solid_octahedra_axis3.3mf" download translate="no">3mf</a></td>
-      <td><a href="models/icosahedron_solid_octahedra_axis3_texture.zip" download translate="no">zip</a></td></tr>
-  <tr><td><span data-l="he">עשרימון, ציר מסדר 2</span><span data-l="en" lang="en-US">Icosahedron, axis of order 2</span></td>
-      <td><a href="icosahedron_solid_octahedra_axis2.scad" download translate="no">scad</a></td>
-      <td><a href="models/icosahedron_solid_octahedra_axis2.stl" download translate="no">stl</a></td>
-      <td><a href="models/icosahedron_solid_octahedra_axis2.wrl" download translate="no">wrl</a></td>
-      <td><a href="models/icosahedron_solid_octahedra_axis2.3mf" download translate="no">3mf</a></td>
-      <td><a href="models/icosahedron_solid_octahedra_axis2_texture.zip" download translate="no">zip</a></td></tr>
-  <tr><td><span data-l="he">קובייה, ציר מסדר 4</span><span data-l="en" lang="en-US">Cube, axis of order 4</span></td>
-      <td><a href="cube_diagonals_axis4.scad" download translate="no">scad</a></td>
-      <td><a href="models/cube_diagonals_axis4.stl" download translate="no">stl</a></td>
-      <td><a href="models/cube_diagonals_axis4.wrl" download translate="no">wrl</a></td>
-      <td><a href="models/cube_diagonals_axis4.3mf" download translate="no">3mf</a></td>
-      <td><a href="models/cube_diagonals_axis4_texture.zip" download translate="no">zip</a></td></tr>
-  <tr><td><span data-l="he">קובייה, ציר מסדר 3</span><span data-l="en" lang="en-US">Cube, axis of order 3</span></td>
-      <td><a href="cube_diagonals_axis3.scad" download translate="no">scad</a></td>
-      <td><a href="models/cube_diagonals_axis3.stl" download translate="no">stl</a></td>
-      <td><a href="models/cube_diagonals_axis3.wrl" download translate="no">wrl</a></td>
-      <td><a href="models/cube_diagonals_axis3.3mf" download translate="no">3mf</a></td>
-      <td><a href="models/cube_diagonals_axis3_texture.zip" download translate="no">zip</a></td></tr>
-  <tr><td><span data-l="he">קובייה, ציר מסדר 2</span><span data-l="en" lang="en-US">Cube, axis of order 2</span></td>
-      <td><a href="cube_diagonals_axis2.scad" download translate="no">scad</a></td>
-      <td><a href="models/cube_diagonals_axis2.stl" download translate="no">stl</a></td>
-      <td><a href="models/cube_diagonals_axis2.wrl" download translate="no">wrl</a></td>
-      <td><a href="models/cube_diagonals_axis2.3mf" download translate="no">3mf</a></td>
-      <td><a href="models/cube_diagonals_axis2_texture.zip" download translate="no">zip</a></td></tr>
+  <tr><th><span data-l="he">הציר עובר דרך</span><span data-l="en" lang="en-US">The axis passes through</span></th><th><span data-l="he">צירים</span><span data-l="en" lang="en-US">Axes</span></th><th><span data-l="he">סיבוב בסיסי</span><span data-l="en" lang="en-US">Basic rotation</span></th><th><span data-l="he">סימטריות שאינן הזהות</span><span data-l="en" lang="en-US">Symmetries other than the identity</span></th><th><span data-l="he">התמורה</span><span data-l="en" lang="en-US">The permutation</span></th></tr>
+  <tr><td><span data-l="he">שני קודקודים נגדיים</span><span data-l="en" lang="en-US">two opposite vertices</span></td><td>6</td><td>72°</td><td>6 · 4 = 24</td><td><span data-l="he">מחזור באורך 5</span><span data-l="en" lang="en-US">a 5-cycle</span></td></tr>
+  <tr><td><span data-l="he">מרכזי שתי פאות נגדיות</span><span data-l="en" lang="en-US">the centers of two opposite faces</span></td><td>10</td><td>120°</td><td>10 · 2 = 20</td><td><span data-l="he">מחזור באורך 3</span><span data-l="en" lang="en-US">a 3-cycle</span></td></tr>
+  <tr><td><span data-l="he">אמצעי שתי צלעות נגדיות</span><span data-l="en" lang="en-US">the midpoints of two opposite edges</span></td><td>15</td><td>180°</td><td>15 · 1 = 15</td><td><span data-l="he">מכפלה של שני חילופים זרים</span><span data-l="en" lang="en-US">a product of two disjoint transpositions</span></td></tr>
 </table></div>
-<p class="info" data-l="he">המידות במילימטרים. בקובצי ה־<span translate="no">STL</span> הצבע שמור לכל משולש בנפרד, בפורמט של
-<span translate="no">Materialise Magics</span> (כותרת <span translate="no">COLOR=</span>). קובצי ה־<span translate="no">VRML</span> שומרים צבע לכל פאה.
-קובצי ה־<span translate="no">3MF</span> שומרים צבע לכל משולש, וזה הפורמט המומלץ להזמנת הדפסה בצבע.
-בקובצי ה־<span translate="no">zip</span> הצבע ניתן דרך תמונת טקסטורה קטנה.</p>
-<p class="info" data-l="en" lang="en-US">Dimensions are in millimeters. In the STL files the color is stored for each triangle
-separately, in the Materialise Magics format (a COLOR= header). The VRML files store a color for each face.
-The 3MF files store a color for each triangle, and this is the recommended format for ordering a color print.
-In the zip files the color is given by a small texture image.</p>
+<p><span data-l="he">יחד עם הזהות</span><span data-l="en" lang="en-US">With the identity</span>: <span class="m" translate="no">1 + 24 + 20 + 15 = 60</span>.</p>
+</section>
+
+<section data-shape="cube">
+<h2><span data-l="he">הקובייה וארבעת האלכסונים</span><span data-l="en" lang="en-US">The cube and its four diagonals</span></h2>
+<p data-l="he">
+כל סימטריה של הקובייה מעבירה את ארבעת האלכסונים הראשיים שלה זה לזה, ולכן קובעת תמורה של ארבעת הצבעים.
+רק הזהות משאירה את כולם במקומם, ולכן חבורת הסימטריות, שיש בה 24 איברים, איזומורפית ל־<span class="m" translate="no">S<sub>4</sub></span> כולה.
+</p>
+<p data-l="en" lang="en-US">
+Every symmetry of the cube permutes its four main diagonals, and so permutes the four colors.
+Only the identity fixes all of them, so the symmetry group, of order 24, is isomorphic to all of <span class="m" translate="no">S<sub>4</sub></span>.
+</p>
+<div class="tablewrap"><table>
+  <tr><th><span data-l="he">הציר עובר דרך</span><span data-l="en" lang="en-US">The axis passes through</span></th><th><span data-l="he">צירים</span><span data-l="en" lang="en-US">Axes</span></th><th><span data-l="he">סיבוב בסיסי</span><span data-l="en" lang="en-US">Basic rotation</span></th><th><span data-l="he">סימטריות שאינן הזהות</span><span data-l="en" lang="en-US">Symmetries other than the identity</span></th><th><span data-l="he">התמורה</span><span data-l="en" lang="en-US">The permutation</span></th></tr>
+  <tr><td rowspan="2"><span data-l="he">מרכזי שתי פאות נגדיות</span><span data-l="en" lang="en-US">the centers of two opposite faces</span></td><td rowspan="2">3</td><td rowspan="2">90°</td>
+      <td>3 · 2 = 6 <span data-l="he">(ב־90° או ב־270°)</span><span data-l="en" lang="en-US">(by 90° or 270°)</span></td><td><span data-l="he">מחזור באורך 4</span><span data-l="en" lang="en-US">a 4-cycle</span></td></tr>
+  <tr><td>3 · 1 = 3 <span data-l="he">(ב־180°)</span><span data-l="en" lang="en-US">(by 180°)</span></td><td><span data-l="he">מכפלה של שני חילופים זרים</span><span data-l="en" lang="en-US">a product of two disjoint transpositions</span></td></tr>
+  <tr><td><span data-l="he">שני קודקודים נגדיים</span><span data-l="en" lang="en-US">two opposite vertices</span></td><td>4</td><td>120°</td><td>4 · 2 = 8</td><td><span data-l="he">מחזור באורך 3</span><span data-l="en" lang="en-US">a 3-cycle</span></td></tr>
+  <tr><td><span data-l="he">אמצעי שתי צלעות נגדיות</span><span data-l="en" lang="en-US">the midpoints of two opposite edges</span></td><td>6</td><td>180°</td><td>6 · 1 = 6</td><td><span data-l="he">חילוף</span><span data-l="en" lang="en-US">a transposition</span></td></tr>
+</table></div>
+<p><span data-l="he">יחד עם הזהות</span><span data-l="en" lang="en-US">With the identity</span>: <span class="m" translate="no">1 + 6 + 3 + 8 + 6 = 24</span>.</p>
+</section>
+
+<p data-l="he">
+התמורה כתובה כמכפלה של מחזורים זרים של צבעים: <bdo dir="ltr" class="perm">(<span class="dot" style="background:gold"></span><span class="dot" style="background:limegreen"></span><span class="dot" style="background:deepskyblue"></span>)</bdo> פירושו שהסיבוב מעביר את הצהוב למקומו של הירוק, את הירוק למקומו של התכלת, ואת התכלת למקומו של הצהוב.
+גוף שנשאר במקומו מופיע כנקודה אחת בסוגריים.
+</p>
+<p data-l="en" lang="en-US">
+The permutation is written as a product of disjoint cycles of colors: <bdo dir="ltr" class="perm">(<span class="dot" style="background:gold"></span><span class="dot" style="background:limegreen"></span><span class="dot" style="background:deepskyblue"></span>)</bdo> means that the rotation takes yellow to the place of green, green to the place of light blue, and light blue to the place of yellow.
+A body that stays in place appears as a single dot in parentheses.
+</p>
 </main>
 
 
@@ -436,13 +250,28 @@ const both = (he, en) => `<span data-l="he">${he}</span><span data-l="en" lang="
 const dot = c => `<span class="dot" style="background:${c}"></span>`;
 const perm = cycles => '<bdo dir="ltr" class="perm">' + cycles.map(cy => '(' + cy.map(i => dot(C[i])).join('') + ')').join('') + '</bdo>';
 const AXES = {
-  axis5: { step: 72,  cycles: [[0, 1, 2, 3, 4]], text: 'ציר דרך שני קודקודים נגדיים של העשרימון. סיבוב בסיסי של 72°, והתמורה: ', en: 'Axis through two opposite vertices of the icosahedron. Basic rotation of 72°; the permutation: ' },
-  axis3: { step: 120, cycles: [[1, 4, 2], [0], [3]], text: 'ציר דרך מרכזי שתי פאות נגדיות של העשרימון. סיבוב בסיסי של 120°, והתמורה: ', en: 'Axis through the centers of two opposite faces of the icosahedron. Basic rotation of 120°; the permutation: ' },
-  axis2: { step: 180, cycles: [[1, 2], [3, 4], [0]], text: 'ציר דרך אמצעי שתי צלעות נגדיות של העשרימון. סיבוב בסיסי של 180°, והתמורה: ', en: 'Axis through the midpoints of two opposite edges of the icosahedron. Basic rotation of 180°; the permutation: ' },
-  cube_axis4: { step: 90,  cycles: [[0, 1, 2, 3]],      text: 'ציר דרך מרכזי שתי פאות נגדיות של הקובייה. סיבוב בסיסי של 90°, והתמורה: ', en: 'Axis through the centers of two opposite faces of the cube. Basic rotation of 90°; the permutation: ' },
-  cube_axis3: { step: 120, cycles: [[1, 3, 2], [0]],   text: 'ציר דרך שני קודקודים נגדיים של הקובייה, לאורך האלכסון האדום. סיבוב בסיסי של 120°, והתמורה: ', en: 'Axis through two opposite vertices of the cube, along the red diagonal. Basic rotation of 120°; the permutation: ' },
-  cube_axis2: { step: 180, cycles: [[0, 3], [1], [2]], text: 'ציר דרך אמצעי שתי צלעות נגדיות של הקובייה. סיבוב בסיסי של 180°, והתמורה: ', en: 'Axis through the midpoints of two opposite edges of the cube. Basic rotation of 180°; the permutation: ' },
+  axis5: { step: 72,  cycles: [[0, 1, 2, 3, 4]], he: 'ציר דרך שני קודקודים נגדיים, סיבוב ב־72°: ', en: 'Axis through two opposite vertices, rotation by 72°: ' },
+  axis3: { step: 120, cycles: [[1, 4, 2], [0], [3]], he: 'ציר דרך מרכזי שתי פאות נגדיות, סיבוב ב־120°: ', en: 'Axis through the centers of two opposite faces, rotation by 120°: ' },
+  axis2: { step: 180, cycles: [[1, 2], [3, 4], [0]], he: 'ציר דרך אמצעי שתי צלעות נגדיות, סיבוב ב־180°: ', en: 'Axis through the midpoints of two opposite edges, rotation by 180°: ' },
+  cube_axis4: { step: 90,  cycles: [[0, 1, 2, 3]], he: 'ציר דרך מרכזי שתי פאות נגדיות, סיבוב ב־90°: ', en: 'Axis through the centers of two opposite faces, rotation by 90°: ' },
+  cube_axis3: { step: 120, cycles: [[1, 3, 2], [0]], he: 'ציר דרך שני קודקודים נגדיים (לאורך האלכסון האדום), סיבוב ב־120°: ', en: 'Axis through two opposite vertices (along the red diagonal), rotation by 120°: ' },
+  cube_axis2: { step: 180, cycles: [[0, 3], [1], [2]], he: 'ציר דרך אמצעי שתי צלעות נגדיות, סיבוב ב־180°: ', en: 'Axis through the midpoints of two opposite edges, rotation by 180°: ' },
 };
+// the files of each choice: [name (he, en), file base, folder of the source]
+function files(k) {
+  const cube = k.startsWith('cube_'), ax = k.replace('cube_', '');
+  if (version === 'simple') return cube
+    ? [[['הקובייה והאלכסונים', 'The cube and the diagonals'], 'cube_diagonals'], [['המעמד', 'The stand'], 'cube_stand_' + ax]]
+    : [[['העשרימון והתמניונים', 'The icosahedron and the octahedra'], 'icosahedron_solid_octahedra'], [['המעמד', 'The stand'], 'icosahedron_stand_' + ax]];
+  return [[cube ? ['הקובייה עם הציר', 'The cube with the axis'] : ['העשרימון עם הציר', 'The icosahedron with the axis'],
+           cube ? 'cube_diagonals_' + ax : 'icosahedron_solid_octahedra_' + ax]];
+}
+function downloads(k) {
+  const link = (href, t) => `<a href="${href}" download translate="no">${t}</a>`;
+  document.getElementById('downloads').innerHTML =
+    `<tr><th>${both('להורדה', 'Download')}</th><th translate="no">OpenSCAD</th><th translate="no">STL</th><th translate="no">VRML</th><th>${both('<span translate="no">3MF</span> (מומלץ להדפסה בצבע)', '3MF (recommended for color printing)')}</th><th>${both('<span translate="no">VRML</span> עם טקסטורה', 'VRML with texture')}</th></tr>` +
+    files(k).map(([n, f]) => `<tr><td>${both(n[0], n[1])}</td><td>${link(f + '.scad', 'scad')}</td><td>${link('models/' + f + '.stl', 'stl')}</td><td>${link('models/' + f + '.wrl', 'wrl')}</td><td>${link('models/' + f + '.3mf', '3mf')}</td><td>${link('models/' + f + '_texture.zip', 'zip')}</td></tr>`).join('');
+}
 
 const box = document.getElementById('viewer');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -484,13 +313,13 @@ function build(gltf) {
 }
 
 function show(k) {
-  if (version === 'simple' && !(k in SIMPLE)) k = 'axis5';
   axisKey = k;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
   document.querySelectorAll('.versions button').forEach(b => b.classList.toggle('on', b.dataset.v === version));
-  document.body.className = 'v-' + version;
+  document.body.className = 'v-' + version + (k.startsWith('cube_') ? ' s-cube' : ' s-ico');
   const a = AXES[k];
-  document.getElementById('axisinfo').innerHTML = both(a.text, a.en) + perm(a.cycles);
+  document.getElementById('axisinfo').innerHTML = both(a.he, a.en) + perm(a.cycles);
+  downloads(k);
   const slider = document.getElementById('turn');
   slider.max = version === 'simple' ? 1000 : a.step; slider.step = version === 'simple' ? 1 : 0.5;
   slider.value = 0; setTurn(0);
@@ -533,7 +362,6 @@ function setTurn(v) {
 document.getElementById('turn').addEventListener('input', e => setTurn(+e.target.value));
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.k)));
 document.querySelectorAll('.versions button').forEach(b => b.addEventListener('click', () => { version = b.dataset.v; show(axisKey); }));
-const SIMPLE = { axis5: 1, axis3: 1, axis2: 1 };
 
 camera.position.set(0, 170, 340);
 controls.target.set(0, 88, 0);
