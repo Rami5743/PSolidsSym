@@ -379,6 +379,7 @@ qr_m = 0.65;          // size of a module (mm)
 qr_quiet = 2;         // quiet zone around the code (modules)
 qr_patch = 0.4;       // the white patch stands this far out of the top of the ring
 qr_dot = 0.6;         // the dark modules stand this far out of the white patch
+qr_grow = 0.1;        // each dark run is grown by this on every side, so that modules touching only at a corner overlap (a manifold mesh)
 qr_side = (qr_n + 2 * qr_quiet) * qr_m;
 qr_rc = (hole_r + ring_out_r) / 2;      // distance of the center of the code from the axis
 module ring_qr() {
@@ -386,8 +387,8 @@ module ring_qr() {
     translate([0, qr_rc, ring_h - 0.01]) rotate(180) {
         paint("white") translate([-qr_side / 2, -qr_side / 2, 0]) cube([qr_side, qr_side, qr_patch]);
         paint("black") for (t = qr_runs)
-            translate([(t[1] - qr_n / 2) * qr_m, (qr_n / 2 - t[0] - 1) * qr_m, qr_patch - 0.1])
-                cube([t[2] * qr_m, qr_m, qr_dot + 0.1]);
+            translate([(t[1] - qr_n / 2) * qr_m - qr_grow, (qr_n / 2 - t[0] - 1) * qr_m - qr_grow, qr_patch - 0.1])
+                cube([t[2] * qr_m + 2 * qr_grow, qr_m + 2 * qr_grow, qr_dot + 0.1]);
     }
 }
 

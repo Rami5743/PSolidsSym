@@ -177,6 +177,7 @@ qr_m = 0.85;          // size of a module (mm)
 qr_quiet = 3;         // quiet zone around the code (modules)
 qr_patch = 0.4;       // the white patch stands this far out of the wall
 qr_dot = 0.6;         // the dark modules stand this far out of the white patch
+qr_grow = 0.1;        // each dark run is grown by this on every side, so that modules touching only at a corner overlap (a manifold mesh)
 // a piece of a tube: angles a0..a1 (degrees), heights z0..z1, radii r0..r1
 module tube_piece(a0, a1, z0, z1, r0, r1) {
     rotate(a0) rotate_extrude(angle = a1 - a0) translate([r0, z0]) square([r1 - r0, z1 - z0]);
@@ -189,8 +190,9 @@ module back() {
     paint("white") tube_piece(90 - side / 2 / stand_r * 180 / PI, 90 + side / 2 / stand_r * 180 / PI,
                               stand_h / 2 - side / 2, stand_h / 2 + side / 2, stand_r - 0.6, stand_r + qr_patch);
     paint("black") for (t = qr_runs)
-        tube_piece(a_left + t[1] * da, a_left + (t[1] + t[2]) * da,
-                   z_top - (t[0] + 1) * qr_m, z_top - t[0] * qr_m, stand_r + qr_patch - 0.1, stand_r + qr_patch + qr_dot);
+        tube_piece(a_left + t[1] * da - qr_grow / stand_r * 180 / PI, a_left + (t[1] + t[2]) * da + qr_grow / stand_r * 180 / PI,
+                   z_top - (t[0] + 1) * qr_m - qr_grow, z_top - t[0] * qr_m + qr_grow,
+                   stand_r + qr_patch - 0.1, stand_r + qr_patch + qr_dot);
 }
 
 module stand_model() {
