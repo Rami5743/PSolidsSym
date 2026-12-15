@@ -36,7 +36,7 @@ only_color = "";     // for a colored export: only the parts of this color ("" =
 scale_mm = 35;        // cube edge length = 2 * scale_mm (as in the cube file)
 ball_r = 1.25 * 1.25; // radius of the joint balls of the cube frame (as in the cube file)
 clr = 0.3;            // clearance between the cube and the socket
-stand_r = 60;         // radius of the cylinder
+stand_r = 56;         // radius of the cylinder
 stand_h = 30;         // height of the cylinder
 socket_depth = 15;    // depth of the socket, below the top of the cylinder
 wall = 0.81;          // wall thickness of the hollow stand (Shapeways full-color minimum: supported 0.8)
