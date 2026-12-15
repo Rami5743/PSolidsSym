@@ -180,7 +180,6 @@
   <input id="turn" type="range" min="0" max="72" step="0.5" value="0" aria-label="rotation">
   <span class="val" id="turnval">0°</span>
 </div>
-<p class="info" id="axisinfo"></p>
 
 <div class="tablewrap"><table id="downloads"></table></div>
 
@@ -250,12 +249,12 @@ const both = (he, en) => `<span data-l="he">${he}</span><span data-l="en" lang="
 const dot = c => `<span class="dot" style="background:${c}"></span>`;
 const perm = cycles => '<bdo dir="ltr" class="perm">' + cycles.map(cy => '(' + cy.map(i => dot(C[i])).join('') + ')').join('') + '</bdo>';
 const AXES = {
-  axis5: { step: 72,  cycles: [[0, 1, 2, 3, 4]], he: 'ציר דרך שני קודקודים נגדיים, סיבוב ב־72°: ', en: 'Axis through two opposite vertices, rotation by 72°: ' },
-  axis3: { step: 120, cycles: [[1, 4, 2], [0], [3]], he: 'ציר דרך מרכזי שתי פאות נגדיות, סיבוב ב־120°: ', en: 'Axis through the centers of two opposite faces, rotation by 120°: ' },
-  axis2: { step: 180, cycles: [[1, 2], [3, 4], [0]], he: 'ציר דרך אמצעי שתי צלעות נגדיות, סיבוב ב־180°: ', en: 'Axis through the midpoints of two opposite edges, rotation by 180°: ' },
-  cube_axis4: { step: 90,  cycles: [[0, 1, 2, 3]], he: 'ציר דרך מרכזי שתי פאות נגדיות, סיבוב ב־90°: ', en: 'Axis through the centers of two opposite faces, rotation by 90°: ' },
-  cube_axis3: { step: 120, cycles: [[1, 3, 2], [0]], he: 'ציר דרך שני קודקודים נגדיים (לאורך האלכסון האדום), סיבוב ב־120°: ', en: 'Axis through two opposite vertices (along the red diagonal), rotation by 120°: ' },
-  cube_axis2: { step: 180, cycles: [[0, 3], [1], [2]], he: 'ציר דרך אמצעי שתי צלעות נגדיות, סיבוב ב־180°: ', en: 'Axis through the midpoints of two opposite edges, rotation by 180°: ' },
+  axis5: { step: 72,  cycles: [[0, 1, 2, 3, 4]] },
+  axis3: { step: 120, cycles: [[1, 4, 2], [0], [3]] },
+  axis2: { step: 180, cycles: [[1, 2], [3, 4], [0]] },
+  cube_axis4: { step: 90,  cycles: [[0, 1, 2, 3]] },
+  cube_axis3: { step: 120, cycles: [[1, 3, 2], [0]] },
+  cube_axis2: { step: 180, cycles: [[0, 3], [1], [2]] },
 };
 // the files of each choice: [name (he, en), file base, folder of the source]
 function files(k) {
@@ -318,7 +317,6 @@ function show(k) {
   document.querySelectorAll('.versions button').forEach(b => b.classList.toggle('on', b.dataset.v === version));
   document.body.className = 'v-' + version + (k.startsWith('cube_') ? ' s-cube' : ' s-ico');
   const a = AXES[k];
-  document.getElementById('axisinfo').innerHTML = both(a.he, a.en) + perm(a.cycles);
   downloads(k);
   const slider = document.getElementById('turn');
   slider.max = version === 'simple' ? 1000 : a.step; slider.step = version === 'simple' ? 1 : 0.5;
