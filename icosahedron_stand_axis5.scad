@@ -43,6 +43,7 @@ pin_r = 2.5;          // radius of the pin under the socket
 pin_gap = 0.3;        // the pin ends this far above the floor, so the stand stands on its rim
 rib_r = 34.5;         // radius of the ring rib under the top (middle of the widest part of the top)
 rib_h = 6;            // height of the ring rib (thickness wall); 0: no ring rib
+fillet_r = 1.5;       // radius of the rounded corners where the ring rib and the pin join the stand
 label_scale = 0.75;   // size of the permutation on the front
 // resolution: facets of at most $fa degrees or $fs mm (lower both for a faster preview)
 $fa = 1;
@@ -98,13 +99,17 @@ module body() {
         difference() {
             translate([0, 0, -1]) cylinder(r = stand_r - wall, h = stand_h - wall + 1);
             translate([0, 0, zc]) align() hull_balls(R_sock + wall);
-            // the ring rib under the top
-            if (rib_h > 0) translate([0, 0, stand_h - rib_h]) difference() {
-                cylinder(r = rib_r + wall / 2, h = rib_h + 1);
-                translate([0, 0, -1]) cylinder(r = rib_r - wall / 2, h = rib_h + 3);
+            // the ring rib under the top, joined to the top with rounded corners of radius fillet_r
+            if (rib_h > 0) rotate_extrude() offset(r = -fillet_r) offset(delta = fillet_r) union() {
+                translate([rib_r - wall / 2, stand_h - rib_h]) square([wall, rib_h + 1]);
+                translate([rib_r - wall / 2 - 3 * fillet_r, stand_h - wall + 0.01]) square([wall + 6 * fillet_r, wall + 1]);
             }
-            // the pin
+            // the pin, joined to the bottom of the socket with a rounded corner of radius fillet_r
             translate([0, 0, pin_gap]) cylinder(r = pin_r, h = stand_h);
+            rotate_extrude() difference() {
+                translate([pin_r - 0.01, stand_h - socket_depth - wall - fillet_r]) square([fillet_r + 0.01, stand_h]);
+                translate([pin_r + fillet_r, stand_h - socket_depth - wall - fillet_r]) circle(fillet_r);
+            }
         }
     }
 }
@@ -187,12 +192,13 @@ module back() {
     da = qr_m / stand_r * 180 / PI;          // angle of one module
     a_left = 90 - qr_n / 2 * da;              // the back is at 90 degrees; seen from outside, the angle grows to the right
     z_top = stand_h / 2 + qr_n / 2 * qr_m;   // top of the first row
+    fn = floor(360 / da);                    // one facet per module
     paint("white") tube_piece(90 - side / 2 / stand_r * 180 / PI, 90 + side / 2 / stand_r * 180 / PI,
-                              stand_h / 2 - side / 2, stand_h / 2 + side / 2, stand_r - 0.6, stand_r + qr_patch);
+                              stand_h / 2 - side / 2, stand_h / 2 + side / 2, stand_r - 0.6, stand_r + qr_patch, $fn = fn);
     paint("black") for (t = qr_runs)
         tube_piece(a_left + t[1] * da - qr_grow / stand_r * 180 / PI, a_left + (t[1] + t[2]) * da + qr_grow / stand_r * 180 / PI,
                    z_top - (t[0] + 1) * qr_m - qr_grow, z_top - t[0] * qr_m + qr_grow,
-                   stand_r + qr_patch - 0.1, stand_r + qr_patch + qr_dot);
+                   stand_r + qr_patch - 0.1, stand_r + qr_patch + qr_dot, $fn = fn);
 }
 
 module stand_model() {
