@@ -114,7 +114,9 @@ module cavity() {
 
 // two escape holes, parallel to the axis, from the cavity down to the outside
 module escape_holes() {
-    for (h = holes) strut(h[0], h[1], hole_d / 2);
+    // thick version: the inner end is moved 3 mm deeper into the cavity, so that
+    // the hole does not end near the thicker wall's inner surface
+    for (h = holes) strut(h[0] + 3 * (h[0] - h[1]) / norm(h[0] - h[1]), h[1], hole_d / 2);
 }
 
 module octahedra() {

@@ -28,7 +28,7 @@ scale_mm = 30;        // icosahedron edge length = 2 * scale_mm
 // Thicknesses: Shapeways Nylon 12 Full Color (MJF, Natural finish) minimums + 5%:
 // supported wire 1.0, supported wall 0.8, escape holes 2.0 (several) / 4.0 (single)
 ico_strut = 1.8 / 2;  // strut radius of the icosahedron (mm); thicker than the minimum, for strength
-wall_t = 0.84;        // wall thickness of the hollow octahedra (mm): supported wall
+wall_t = 0.815;       // wall thickness of the hollow octahedra (mm): supported wall minimum 0.8, rounded up (0.815 rather than 0.81: a cleaner mesh where the walls meet near the axis)
 hole_d = 4.2;         // diameter of the two escape holes (mm): the single-hole minimum 4.0 + 5%
 // resolution: facets of at most $fa degrees or $fs mm (lower both for a faster preview)
 $fa = 1;

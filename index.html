@@ -86,7 +86,8 @@
   .versions { display: flex; justify-content: left; gap: 0; margin: 10px 0 8px; }
   .versions button { font: inherit; padding: 5px 14px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
   .versions button:first-child { border-start-start-radius: 6px; border-end-start-radius: 6px; }
-  .versions button:last-child { border-start-end-radius: 6px; border-end-end-radius: 6px; border-inline-start: none; }
+  .versions button:last-child { border-start-end-radius: 6px; border-end-end-radius: 6px; }
+  .versions button + button { border-inline-start: none; }
   .versions button.on { background: var(--accent); color: #fff; }
   body.s-ico [data-shape="cube"], body.s-cube [data-shape="ico"] { display: none; }
   .picker { margin: 6px 0; }
@@ -173,6 +174,7 @@
 </div>
 <div class="versions">
   <button data-v="simple" class="on"><span data-l="he">גרסה פשוטה</span><span data-l="en" lang="en-US">Simple version</span></button>
+  <button data-v="thick"><span data-l="he">גרסה עבה</span><span data-l="en" lang="en-US">Thick version</span></button>
   <button data-v="axis"><span data-l="he">גרסה עם ציר</span><span data-l="en" lang="en-US">Version with an axis</span></button>
 </div>
 <div id="viewer"><div id="loading"><span data-l="he">טוען…</span><span data-l="en" lang="en-US">Loading…</span></div></div>
@@ -259,9 +261,10 @@ const AXES = {
 // the files of each choice: [name (he, en), file base, folder of the source]
 function files(k) {
   const cube = k.startsWith('cube_'), ax = k.replace('cube_', '');
-  if (version === 'simple') return cube
-    ? [[['הקובייה והאלכסונים', 'The cube and the diagonals'], 'cube_diagonals'], [['המעמד', 'The stand'], 'cube_stand_' + ax]]
-    : [[['העשרימון והתמניונים', 'The icosahedron and the octahedra'], 'icosahedron_solid_octahedra'], [['המעמד', 'The stand'], 'icosahedron_stand_' + ax]];
+  const t = version === 'thick' ? '_thick' : '';
+  if (version !== 'axis') return cube
+    ? [[['הקובייה והאלכסונים', 'The cube and the diagonals'], 'cube_diagonals' + t], [['המעמד', 'The stand'], 'cube_stand_' + ax + t]]
+    : [[['העשרימון והתמניונים', 'The icosahedron and the octahedra'], 'icosahedron_solid_octahedra' + t], [['המעמד', 'The stand'], 'icosahedron_stand_' + ax + t]];
   return [[cube ? ['הקובייה עם הציר', 'The cube with the axis'] : ['העשרימון עם הציר', 'The icosahedron with the axis'],
            cube ? 'cube_diagonals_' + ax : 'icosahedron_solid_octahedra_' + ax]];
 }
@@ -318,9 +321,9 @@ function show(k) {
   const a = AXES[k];
   downloads(k);
   const slider = document.getElementById('turn');
-  slider.max = version === 'simple' ? 1000 : a.step; slider.step = version === 'simple' ? 1 : 0.5;
+  slider.max = version !== 'axis' ? 1000 : a.step; slider.step = version !== 'axis' ? 1 : 0.5;
   slider.value = 0; setTurn(0);
-  const file = version === 'simple' ? 'simple_' + k : k;
+  const file = version === 'axis' ? k : 'simple_' + k + (version === 'thick' ? '_thick' : '');
   const done = obj => {
     if (current) scene.remove(current.root);
     current = obj; stand = obj.stand; scene.add(obj.root); setTurn(0); fit(obj.root);
@@ -342,13 +345,13 @@ function fit(obj) {   // frame the whole model, seen from the front and slightly
   controls.update();
 }
 
-// the slider: in the version with an axis, the angle; in the simple version, the progress of
+// the slider: in the version with an axis, the angle; in the simple and thick versions, the progress of
 // lifting (first quarter), turning (middle half) and lowering (last quarter), in thousandths
 const ease = x => x * x * (3 - 2 * x);
 function setTurn(v) {
   const step = AXES[axisKey].step;
   let deg = +v, lift = 0;
-  if (version === 'simple') {
+  if (version !== 'axis') {
     const p = v / 1000;
     lift = LIFT * (p < 0.25 ? ease(p / 0.25) : p > 0.75 ? ease((1 - p) / 0.25) : 1);
     deg = step * (p <= 0.25 ? 0 : p >= 0.75 ? 1 : ease((p - 0.25) / 0.5));
