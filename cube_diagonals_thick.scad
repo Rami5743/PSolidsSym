@@ -1,4 +1,4 @@
-// THICK VERSION: walls 1.5 mm and struts 3.5 mm thick (for strength)
+// THICK VERSION: struts 3.5 mm thick, for home FDM printers
 // Cube with its four main diagonals, without a stand: only the cube frame
 // and the four diagonals.
 //

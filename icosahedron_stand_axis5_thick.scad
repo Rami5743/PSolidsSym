@@ -1,4 +1,4 @@
-// THICK VERSION: walls 1.5 mm and struts 3.5 mm thick (for strength)
+// THICK VERSION: struts 3.5 mm thick and a solid stand, for home FDM printers
 // Stand for the icosahedron with the five solid octahedra
 // (icosahedron_solid_octahedra.scad), for the axis of order 5:
 // the axis through two opposite vertices of the icosahedron (basic rotation by 72 degrees).
@@ -17,11 +17,7 @@
 // icosahedron with any other axis of the same kind vertical, and for such
 // an axis the permutation is a different one of the same cycle type.
 //
-// The stand is hollow and open at the bottom (walls of thickness wall). Two
-// reinforcements: a ring rib hanging under the top (against pressing the
-// top), and a pin under the socket, ending pin_gap above the floor (against
-// pressing the body down into the socket). The rib, the pin and the outer
-// wall meet the top with rounded inner corners of radius fillet_r.
+// The stand is solid (for FDM printing: the slicer fills it with infill).
 
 /* [This version] */
 axis_dir = [0, 1, (1 + sqrt(5)) / 2];  // in icosahedron coordinates
@@ -37,15 +33,9 @@ only_color = "";     // for a colored export: only the parts of this color ("" =
 scale_mm = 30;        // icosahedron edge length = 2 * scale_mm (as in the icosahedron file)
 ball_r = 1.25 * 1.75; // radius of the joint balls of the frame (as in the thick body file)
 clr = 0.3;            // clearance between the icosahedron and the socket
-stand_r = 46;         // radius of the cylinder (thick version: the wider socket and walls need more room)
-stand_h = 17;         // height of the cylinder: the bottom of the icosahedron socket ends 0.5 mm above the floor
+stand_r = 46;         // radius of the cylinder (thick version: the wider socket needs more room)
+stand_h = 17;         // height of the cylinder (the socket ends stand_h - socket_depth above the floor)
 socket_depth = 15;    // depth of the socket, below the top of the cylinder
-wall = 1.5;           // wall thickness of the hollow stand (thick version)
-pin_r = 2.5;          // radius of the pin under the socket
-pin_gap = 0.3;        // the pin ends this far above the floor, so the stand stands on its rim
-rib_r = 35.25;     // radius of the ring rib under the top (middle of the widest part of the top)
-rib_h = 6;            // height of the ring rib (thickness wall); 0: no ring rib
-fillet_r = 1.5;       // radius of the rounded corners where the ring rib and the pin join the stand
 label_scale = 0.75;   // size of the permutation on the front
 // resolution: facets of at most $fa degrees or $fs mm (lower both for a faster preview)
 $fa = 1;
@@ -97,30 +87,6 @@ module body() {
     difference() {
         cylinder(r = stand_r, h = stand_h);
         translate([0, 0, zc]) align() hull_balls(R_sock);
-        // the hollow: open at the bottom, walls of thickness wall
-        difference() {
-            translate([0, 0, -1]) cylinder(r = stand_r - wall, h = stand_h - wall + 1);
-            translate([0, 0, zc]) align() hull_balls(R_sock + wall);
-            // the ring rib under the top, joined to the top with rounded corners of radius fillet_r
-            if (rib_h > 0) rotate_extrude() offset(r = -fillet_r) offset(delta = fillet_r) union() {
-                translate([rib_r - wall / 2, stand_h - rib_h]) square([wall, rib_h + 1]);
-                translate([rib_r - wall / 2 - 3 * fillet_r, stand_h - wall + 0.01]) square([wall + 6 * fillet_r, wall + 1]);
-            }
-            // the pin, joined to the bottom of the socket with a rounded corner of radius fillet_r
-            // (only where the socket ends well above the floor; otherwise the floor itself supports it)
-            if (stand_h - socket_depth - wall - pin_gap > 2 * fillet_r) {
-                translate([0, 0, pin_gap]) cylinder(r = pin_r, h = stand_h);
-                rotate_extrude() difference() {
-                    translate([pin_r - 0.3, stand_h - socket_depth - wall - fillet_r]) square([fillet_r + 0.3, stand_h]);
-                    translate([pin_r + fillet_r, stand_h - socket_depth - wall - fillet_r]) circle(fillet_r + 0.05);
-                }
-            }
-            // the outer wall, joined to the top with a rounded inner corner of radius fillet_r
-            rotate_extrude() difference() {
-                translate([stand_r - wall - fillet_r, stand_h - wall - fillet_r]) square([fillet_r + 0.01, fillet_r + 0.01]);
-                translate([stand_r - wall - fillet_r, stand_h - wall - fillet_r]) circle(fillet_r + 0.05);
-            }
-        }
     }
 }
 
@@ -223,5 +189,5 @@ module stand_model() {
 stand_model();
 
 // sanity checks
-assert(socket_depth + wall + 0.4 <= stand_h, "the socket must end above the floor");
+assert(socket_depth + 1 <= stand_h, "the socket must end above the floor");
 assert(sum([for (cy = cycles) len(cy)]) == 5, "the cycles must list the five octahedra");
