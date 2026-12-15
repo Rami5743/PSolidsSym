@@ -16,11 +16,10 @@
 // icosahedron with any other axis of the same kind vertical, and for such
 // an axis the permutation is a different one of the same cycle type.
 //
-// The stand is hollow and open at the bottom (walls of thickness wall). Three
-// reinforcements: a flat flange along the bottom rim, inwards (against
-// squeezing the cylinder), a ring rib hanging under the top (against pressing
-// the top), and a pin under the socket, ending pin_gap above the floor
-// (against pressing the body down into the socket).
+// The stand is hollow and open at the bottom (walls of thickness wall). Two
+// reinforcements: a ring rib hanging under the top (against pressing the
+// top), and a pin under the socket, ending pin_gap above the floor (against
+// pressing the body down into the socket).
 
 /* [This version] */
 axis_dir = [1, 1, 1];  // in icosahedron coordinates
@@ -40,7 +39,6 @@ stand_r = 48;         // radius of the cylinder
 stand_h = 30;         // height of the cylinder
 socket_depth = 15;    // depth of the socket, below the top of the cylinder
 wall = 0.81;          // wall thickness of the hollow stand (Shapeways full-color minimum: supported 0.8)
-flange_w = 5;         // width of the flange along the bottom rim (thickness wall)
 pin_r = 2.5;          // radius of the pin under the socket
 pin_gap = 0.3;        // the pin ends this far above the floor, so the stand stands on its rim
 rib_r = 44.5;         // radius of the ring rib under the top (between the socket and the outer wall)
@@ -100,11 +98,6 @@ module body() {
         difference() {
             translate([0, 0, -1]) cylinder(r = stand_r - wall, h = stand_h - wall + 1);
             translate([0, 0, zc]) align() hull_balls(R_sock + wall);
-            // the flange
-            translate([0, 0, -2]) difference() {
-                cylinder(r = stand_r, h = wall + 2);
-                translate([0, 0, -1]) cylinder(r = stand_r - flange_w, h = wall + 4);
-            }
             // the ring rib under the top
             translate([0, 0, stand_h - rib_h]) difference() {
                 cylinder(r = rib_r + wall / 2, h = rib_h + 1);
