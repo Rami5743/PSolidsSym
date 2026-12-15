@@ -35,13 +35,13 @@ only_color = "";     // for a colored export: only the parts of this color ("" =
 scale_mm = 30;        // icosahedron edge length = 2 * scale_mm (as in the icosahedron file)
 ball_r = 1.25 * 0.9;  // radius of the joint balls of the icosahedron frame (as in the icosahedron file)
 clr = 0.3;            // clearance between the icosahedron and the socket
-stand_r = 48;         // radius of the cylinder
+stand_r = 53;         // radius of the cylinder
 stand_h = 30;         // height of the cylinder
 socket_depth = 15;    // depth of the socket, below the top of the cylinder
 wall = 0.81;          // wall thickness of the hollow stand (Shapeways full-color minimum: supported 0.8)
 pin_r = 2.5;          // radius of the pin under the socket
 pin_gap = 0.3;        // the pin ends this far above the floor, so the stand stands on its rim
-rib_r = 43.5;         // radius of the ring rib under the top (between the socket and the outer wall)
+rib_r = 46;           // radius of the ring rib under the top (between the socket and the outer wall)
 rib_h = 6;            // height of the ring rib (thickness wall)
 label_scale = 0.75;   // size of the permutation on the front
 // resolution: facets of at most $fa degrees or $fs mm (lower both for a faster preview)
