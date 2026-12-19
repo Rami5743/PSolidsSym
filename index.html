@@ -83,7 +83,10 @@
                  border-radius: 18px; cursor: pointer; }
   .tabs .grp { min-width: 5.5em; align-self: center; font-weight: 600; }
   .tabs button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .versions { display: flex; justify-content: left; gap: 0; margin: 10px 0 8px; }
+  .vrow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 8px; }
+  .versions { display: flex; flex-wrap: wrap; justify-content: left; gap: 0; }
+  @media (max-width: 640px) { .versions button { padding: 5px 7px; font-size: 0.88em; } }
+  .flatopt { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--accent); }
   .versions button { font: inherit; padding: 5px 14px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
   .versions button:first-child { border-start-start-radius: 6px; border-end-start-radius: 6px; }
   .versions button:last-child { border-start-end-radius: 6px; border-end-end-radius: 6px; }
@@ -172,10 +175,14 @@
     <button data-k="cube_axis2"><span data-l="he">ציר מסדר 2</span><span data-l="en" lang="en-US">Axis of order 2</span></button>
   </div>
 </div>
+<div class="vrow">
 <div class="versions">
   <button data-v="simple" class="on"><span data-l="he">גרסה פשוטה</span><span data-l="en" lang="en-US">Simple version</span></button>
+  <button data-v="bare"><span data-l="he">גרסה בלי חיזוק</span><span data-l="en" lang="en-US">Unreinforced version</span></button>
   <button data-v="thick"><span data-l="he">גרסה עבה</span><span data-l="en" lang="en-US">Thick version</span></button>
   <button data-v="axis"><span data-l="he">גרסה עם ציר</span><span data-l="en" lang="en-US">Version with an axis</span></button>
+</div>
+<label class="flatopt"><input type="checkbox" id="flat"> <span data-l="he">בלי תבליט</span><span data-l="en" lang="en-US">Without relief</span></label>
 </div>
 <div id="viewer"><div id="loading"><span data-l="he">טוען…</span><span data-l="en" lang="en-US">Loading…</span></div></div>
 <div class="control">
@@ -258,15 +265,19 @@ const AXES = {
   cube_axis3: { step: 120, cycles: [[1, 3, 2], [0]] },
   cube_axis2: { step: 180, cycles: [[0, 3], [1], [2]] },
 };
+// the suffix of the stand files (and of the models with an axis): the version, then "_flat" without relief
+function standSuffix() {
+  return { simple: '', bare: '_unreinforced', thick: '_thick', axis: '' }[version] + (flat ? '_flat' : '');
+}
 // the files of each choice: [name (he, en), file base, folder of the source]
 function files(k) {
   const cube = k.startsWith('cube_'), ax = k.replace('cube_', '');
-  const t = version === 'thick' ? '_thick' : '';
+  const t = version === 'thick' ? '_thick' : '', s = standSuffix();
   if (version !== 'axis') return cube
-    ? [[['הקובייה והאלכסונים', 'The cube and the diagonals'], 'cube_diagonals' + t], [['המעמד', 'The stand'], 'cube_stand_' + ax + t]]
-    : [[['העשרימון והתמניונים', 'The icosahedron and the octahedra'], 'icosahedron_solid_octahedra' + t], [['המעמד', 'The stand'], 'icosahedron_stand_' + ax + t]];
+    ? [[['הקובייה והאלכסונים', 'The cube and the diagonals'], 'cube_diagonals' + t], [['המעמד', 'The stand'], 'cube_stand_' + ax + s]]
+    : [[['העשרימון והתמניונים', 'The icosahedron and the octahedra'], 'icosahedron_solid_octahedra' + t], [['המעמד', 'The stand'], 'icosahedron_stand_' + ax + s]];
   return [[cube ? ['הקובייה עם הציר', 'The cube with the axis'] : ['העשרימון עם הציר', 'The icosahedron with the axis'],
-           cube ? 'cube_diagonals_' + ax : 'icosahedron_solid_octahedra_' + ax]];
+           (cube ? 'cube_diagonals_' + ax : 'icosahedron_solid_octahedra_' + ax) + s]];
 }
 function downloads(k) {
   const link = (href, t) => `<a href="${href}" download translate="no">${t}</a>`;
@@ -290,7 +301,7 @@ controls.enableDamping = true;
 
 const loader = new GLTFLoader();
 const cache = {};
-let current = null, stand = null, version = 'simple', axisKey = 'axis5';
+let current = null, stand = null, version = 'simple', flat = false, axisKey = 'axis5', wanted = null;
 const LIFT = 22;   // mm: the body is lifted this high above the stand in the simple version
 
 function resize() {
@@ -324,7 +335,8 @@ function show(k) {
   const slider = document.getElementById('turn');
   slider.max = version !== 'axis' ? 1000 : a.step; slider.step = version !== 'axis' ? 1 : 0.5;
   slider.value = 0; setTurn(0);
-  const file = version === 'axis' ? k : 'simple_' + k + (version === 'thick' ? '_thick' : '');
+  const file = (version === 'axis' ? k : 'simple_' + k) + standSuffix();
+  wanted = file;
   const done = obj => {
     if (current) scene.remove(current.root);
     current = obj; stand = obj.stand; scene.add(obj.root); setTurn(0); fit(obj.root);
@@ -332,7 +344,7 @@ function show(k) {
   };
   if (cache[file]) { done(cache[file]); return; }
   document.getElementById('loading').style.display = 'flex';
-  loader.load(`web/${file}.glb`, gltf => { if (axisKey !== k) return; cache[file] = build(gltf); done(cache[file]); },
+  loader.load(`web/${file}.glb`, gltf => { if (wanted !== file) return; cache[file] = build(gltf); done(cache[file]); },
               undefined, e => { document.getElementById('loading').innerHTML = both('שגיאה בטעינת הדגם', 'Error loading the model'); console.error(e); });
 }
 
@@ -363,6 +375,7 @@ function setTurn(v) {
 document.getElementById('turn').addEventListener('input', e => setTurn(+e.target.value));
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.k)));
 document.querySelectorAll('.versions button').forEach(b => b.addEventListener('click', () => { version = b.dataset.v; show(axisKey); }));
+document.getElementById('flat').addEventListener('change', e => { flat = e.target.checked; show(axisKey); });
 
 camera.position.set(0, 170, 340);
 controls.target.set(0, 88, 0);
