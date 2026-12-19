@@ -1,4 +1,5 @@
-// UNREINFORCED VERSION: walls 1 mm, no ring rib, no pin, no rounded corners.
+// UNREINFORCED VERSION: walls 1 mm, no ring rib, no pin (a rounded corner where the outer wall
+// meets the top only if fillet_r > 0).
 //
 // Stand for the icosahedron with the five solid octahedra
 // (icosahedron_solid_octahedra.scad), for the axis of order 3:
@@ -39,6 +40,7 @@ stand_r = 44.5;       // radius of the cylinder
 stand_h = 16.5;       // height of the cylinder: the bottom of the icosahedron socket ends 0.5 mm above the floor
 socket_depth = 15;    // depth of the socket, below the top of the cylinder
 wall = 1;             // wall thickness of the hollow stand
+fillet_r = 0;         // radius of the rounded inner corner where the outer wall meets the top; 0: a sharp corner
 label_scale = 0.75;   // size of the permutation on the front
 relief = true;        // true: the permutation is raised; false: printed in color only, flush with the surface (it stands 0.1 mm out)
 // resolution: facets of at most $fa degrees or $fs mm (lower both for a faster preview)
@@ -95,6 +97,11 @@ module body() {
         difference() {
             translate([0, 0, -1]) cylinder(r = stand_r - wall, h = stand_h - wall + 1);
             translate([0, 0, zc]) align() hull_balls(R_sock + wall);
+            // the outer wall, joined to the top with a rounded inner corner of radius fillet_r
+            if (fillet_r > 0) rotate_extrude() difference() {
+                translate([stand_r - wall - fillet_r, stand_h - wall - fillet_r]) square([fillet_r + 0.01, fillet_r + 0.01]);
+                translate([stand_r - wall - fillet_r, stand_h - wall - fillet_r]) circle(fillet_r + 0.05);
+            }
         }
     }
 }

@@ -87,6 +87,8 @@
   .versions { display: flex; flex-wrap: wrap; justify-content: left; gap: 0; }
   @media (max-width: 640px) { .versions button { padding: 5px 7px; font-size: 0.88em; } }
   .flatopt { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--accent); }
+  .roundopt { display: none; }
+  body.v-bare .roundopt { display: inline-flex; }
   .versions button { font: inherit; padding: 5px 14px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
   .versions button:first-child { border-start-start-radius: 6px; border-end-start-radius: 6px; }
   .versions button:last-child { border-start-end-radius: 6px; border-end-end-radius: 6px; }
@@ -183,6 +185,7 @@
   <button data-v="axis"><span data-l="he">גרסה עם ציר</span><span data-l="en" lang="en-US">Version with an axis</span></button>
 </div>
 <label class="flatopt"><input type="checkbox" id="flat"> <span data-l="he">בלי תבליט</span><span data-l="en" lang="en-US">Without relief</span></label>
+<label class="flatopt roundopt"><input type="checkbox" id="rounded"> <span data-l="he">עם עיגול פינות</span><span data-l="en" lang="en-US">With rounded corners</span></label>
 </div>
 <div id="viewer"><div id="loading"><span data-l="he">טוען…</span><span data-l="en" lang="en-US">Loading…</span></div></div>
 <div class="control">
@@ -265,9 +268,10 @@ const AXES = {
   cube_axis3: { step: 120, cycles: [[1, 3, 2], [0]] },
   cube_axis2: { step: 180, cycles: [[0, 3], [1], [2]] },
 };
-// the suffix of the stand files (and of the models with an axis): the version, then "_flat" without relief
+// the suffix of the stand files (and of the models with an axis): the version (in the unreinforced version,
+// "_rounded" with rounded corners), then "_flat" without relief
 function standSuffix() {
-  return { simple: '', bare: '_unreinforced', thick: '_thick', axis: '' }[version] + (flat ? '_flat' : '');
+  return { simple: '', bare: '_unreinforced' + (rounded ? '_rounded' : ''), thick: '_thick', axis: '' }[version] + (flat ? '_flat' : '');
 }
 // the files of each choice: [name (he, en), file base, folder of the source]
 function files(k) {
@@ -301,7 +305,7 @@ controls.enableDamping = true;
 
 const loader = new GLTFLoader();
 const cache = {};
-let current = null, stand = null, version = 'simple', flat = false, axisKey = 'axis5', wanted = null;
+let current = null, stand = null, version = 'simple', flat = false, rounded = false, axisKey = 'axis5', wanted = null;
 const LIFT = 22;   // mm: the body is lifted this high above the stand in the simple version
 
 function resize() {
@@ -376,6 +380,7 @@ document.getElementById('turn').addEventListener('input', e => setTurn(+e.target
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.k)));
 document.querySelectorAll('.versions button').forEach(b => b.addEventListener('click', () => { version = b.dataset.v; show(axisKey); }));
 document.getElementById('flat').addEventListener('change', e => { flat = e.target.checked; show(axisKey); });
+document.getElementById('rounded').addEventListener('change', e => { rounded = e.target.checked; show(axisKey); });
 
 camera.position.set(0, 170, 340);
 controls.target.set(0, 88, 0);
