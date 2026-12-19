@@ -46,6 +46,7 @@ rib_r = 34.5;         // radius of the ring rib under the top (middle of the wid
 rib_h = 6;            // height of the ring rib (thickness wall); 0: no ring rib
 fillet_r = 1.5;       // radius of the rounded corners where the ring rib and the pin join the stand
 label_scale = 0.75;   // size of the permutation on the front
+relief = true;        // true: the permutation is raised; false: printed in color only, flush with the surface (it stands 0.1 mm out)
 // resolution: facets of at most $fa degrees or $fs mm (lower both for a faster preview)
 $fa = 1;
 $fs = 0.15;
@@ -134,19 +135,27 @@ module on_wall(x, z) {   // x = arc length from the front, to the right as seen 
     rotate(-90 + x / stand_r * 180 / PI)
         translate([stand_r - 0.6, 0, z]) rotate([90, 0, 90]) children();   // sunk 0.6 into the curved wall
 }
+// a piece of the permutation: raised (relief), or cut to a thin shell of the wall (flush with it)
+module relief_cut() {
+    if (relief) children();
+    else intersection() {
+        children();
+        rotate_extrude() translate([stand_r - 0.4, 0]) square([0.5, stand_h]);
+    }
+}
 module front() {
     sc = label_scale;
     for (ci = [0 : len(cycles) - 1]) {
         cy = cycles[ci];
         xs = sum([for (j = [0 : ci]) j < ci ? cycle_ws[j] + 3 : 0]) - perm_w / 2;
         paint("black") {
-            on_wall(sc * (xs + pw / 2), z_perm) linear_extrude(1.6)
+            relief_cut() on_wall(sc * (xs + pw / 2), z_perm) linear_extrude(1.6)
                 text("(", size = sc * paren_size, halign = "center", valign = "center");
-            on_wall(sc * (xs + cycle_ws[ci] - pw / 2), z_perm) linear_extrude(1.6)
+            relief_cut() on_wall(sc * (xs + cycle_ws[ci] - pw / 2), z_perm) linear_extrude(1.6)
                 text(")", size = sc * paren_size, halign = "center", valign = "center");
         }
         for (j = [0 : len(cy) - 1])
-            paint(colors[cy[j]]) on_wall(sc * (xs + pw + gap + dot_r + j * (2 * dot_r + gap)), z_perm)
+            paint(colors[cy[j]]) relief_cut() on_wall(sc * (xs + pw + gap + dot_r + j * (2 * dot_r + gap)), z_perm)
                 cylinder(r = sc * dot_r, h = 1.6);
     }
 }

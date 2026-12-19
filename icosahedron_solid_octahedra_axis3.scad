@@ -123,6 +123,7 @@ label_gap = 12;       // from the upper exit point of the axis to the label (or 
 label_h = 18; label_t = 4; dot_r = 4.5; paren_size = 13;
 top_label = false;    // an extra permutation label under the arrowhead (the permutation is on the ring)
 ring_label_scale = 0.6;   // size of the permutation on the front of the ring, relative to the top label
+relief = true;        // true: the permutation and the QR code is raised; false: printed in color only, flush with the surface (it stands 0.1 mm out)
 angle_text_size = 7;  // the angle, on the top of the ring below the arrow
 bold_font = "Liberation Sans:style=Bold";
 // hollow base: the disk and the lower part of the neck are a shell of
@@ -423,13 +424,22 @@ qr_dot = 0.6;         // the dark modules stand this far out of the white patch
 qr_grow = 0.1;        // each dark run is grown by this on every side, so that modules touching only at a corner overlap (a manifold mesh)
 qr_side = (qr_n + 2 * qr_quiet) * qr_m;
 qr_rc = (hole_r + ring_out_r) / 2;      // distance of the center of the code from the axis
+// the code without relief: the dark modules cut out of one patch sunk into the top of the ring
+module qr_patch_flat() translate([-qr_side / 2, -qr_side / 2, -0.3]) cube([qr_side, qr_side, 0.4]);
+module qr_dark() for (t = qr_runs)
+    translate([(t[1] - qr_n / 2) * qr_m - qr_grow, (qr_n / 2 - t[0] - 1) * qr_m - qr_grow, -1])
+        cube([t[2] * qr_m + 2 * qr_grow, qr_m + 2 * qr_grow, 2]);
 module ring_qr() {
     // read from the back: the top of the code points to the axis
-    translate([0, qr_rc, ring_h - 0.01]) rotate(180) {
+    if (relief) translate([0, qr_rc, ring_h - 0.01]) rotate(180) {
         paint("white") translate([-qr_side / 2, -qr_side / 2, 0]) cube([qr_side, qr_side, qr_patch]);
         paint("black") for (t = qr_runs)
             translate([(t[1] - qr_n / 2) * qr_m - qr_grow, (qr_n / 2 - t[0] - 1) * qr_m - qr_grow, qr_patch - 0.1])
                 cube([t[2] * qr_m + 2 * qr_grow, qr_m + 2 * qr_grow, qr_dot + 0.1]);
+    }
+    else translate([0, qr_rc, ring_h]) rotate(180) {
+        paint("white") difference() { qr_patch_flat(); qr_dark(); }
+        paint("black") intersection() { qr_patch_flat(); qr_dark(); }
     }
 }
 
@@ -439,6 +449,14 @@ module on_wall(x) {   // x = arc length from the front, to the right as seen fro
     rotate(a0 + step_angle / 2 + x / ring_out_r * 180 / PI)
         translate([ring_out_r - 0.6, 0, ring_h / 2]) rotate([90, 0, 90]) children();   // sunk 0.6 into the curved wall
 }
+// a piece of the permutation: raised (relief), or cut to a thin shell of the wall (flush with it)
+module relief_cut() {
+    if (relief) children();
+    else intersection() {
+        children();
+        rotate_extrude() translate([ring_out_r - 0.4, 0]) square([0.5, ring_h]);
+    }
+}
 module ring_label() {
     sc = ring_label_scale;
     w = label_w - 8;
@@ -446,13 +464,13 @@ module ring_label() {
         cy = cycles[ci];
         xs = sum([for (j = [0 : ci]) j < ci ? cycle_ws[j] + 3 : 0]) - w / 2;
         paint("black") {
-            on_wall(sc * (xs + pw / 2)) linear_extrude(1.6)
+            relief_cut() on_wall(sc * (xs + pw / 2)) linear_extrude(1.6)
                 text("(", size = sc * paren_size, halign = "center", valign = "center");
-            on_wall(sc * (xs + cycle_ws[ci] - pw / 2)) linear_extrude(1.6)
+            relief_cut() on_wall(sc * (xs + cycle_ws[ci] - pw / 2)) linear_extrude(1.6)
                 text(")", size = sc * paren_size, halign = "center", valign = "center");
         }
         for (j = [0 : len(cy) - 1])
-            paint(colors[cy[j]]) on_wall(sc * (xs + pw + gap + dot_r + j * (2 * dot_r + gap)))
+            paint(colors[cy[j]]) relief_cut() on_wall(sc * (xs + pw + gap + dot_r + j * (2 * dot_r + gap)))
                 cylinder(r = sc * dot_r, h = 1.6);
     }
 }
